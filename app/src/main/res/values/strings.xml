@@ -500,6 +500,8 @@
     <string name="judge_cache_f">start by</string>
     <string name="judge_cache_g">end by</string>
     <string name="judge_phone_status">Incoming Call</string>
+    <string name="home_app_sidebar">App sidebar</string>
+    <string name="app_filter_unread">%1$s, %2$d unread</string>
     <string name="tab_default_name_all">All</string>
     <string name="tab_default_name_collect">Collect</string>
     <string name="guide_dialog_done">DONE</string>

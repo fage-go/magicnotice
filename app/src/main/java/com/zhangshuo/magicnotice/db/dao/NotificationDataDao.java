@@ -1,9 +1,11 @@
 package com.zhangshuo.magicnotice.db.dao;
 
+import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
 
+import com.zhangshuo.magicnotice.db.model.NotificationApp;
 import com.zhangshuo.magicnotice.db.model.NotificationData;
 
 import java.util.List;
@@ -30,90 +32,32 @@ public interface NotificationDataDao {
     @Query("select * from notificationdata where ruleId in (:ruIds) order by id desc limit 1")
     NotificationData queryLastNotification(List<Integer> ruIds);
 
-    //查询全部的通知列表
-    @Query("select * from notificationdata where id>:id order by id asc limit :pageSize")
-    List<NotificationData> findNewAllDataList(int id, int pageSize);
+    String CATEGORY = " FROM notificationdata WHERE (:tabId != -1 OR lock = 1)"
+            + " AND (:tabId IN (-2, -1) OR ((:startDay = -1 OR postTime >= :startDay)"
+            + " AND (:ruleCount = 0 OR ruleId IN (:rules))"
+            + " AND (:packageCount = 0 OR packageName IN (:packages))))";
+    String APP_FILTER = CATEGORY + " AND (:selected IS NULL OR packageName = :selected)";
 
-    //查询全部的通知数量
-    @Query("select count(*) from notificationdata")
-    Long queryAllDataCount();
+    // SQLite takes the name and icon from the row with the single MAX(id) in each group.
+    @Query("SELECT packageName, appName, logoPath, SUM(CASE WHEN readType = 0 THEN 1 ELSE 0 END) AS unreadCount"
+            + CATEGORY + " GROUP BY packageName ORDER BY MAX(id) DESC")
+    LiveData<List<NotificationApp>> observeApps(int tabId, long startDay, int ruleCount, List<Integer> rules,
+                                                int packageCount, List<String> packages);
 
-    //查询全部的通知未读数量
-    @Query("select count(*) from notificationdata where readType=0")
-    Long queryAllDataNotRead();
+    @Query("SELECT *" + APP_FILTER + " AND id < :before ORDER BY id DESC LIMIT :limit")
+    List<NotificationData> olderMessages(int tabId, long startDay, int ruleCount, List<Integer> rules,
+                                         int packageCount, List<String> packages, String selected, long before, int limit);
 
-    //更新全部的通知已读功能
-    @Query("update notificationdata set readType=1 where id <=:id")
-    void updateAllDataRead(int id);
+    @Query("SELECT *" + APP_FILTER + " AND id > :after ORDER BY id ASC LIMIT :limit")
+    List<NotificationData> newerMessages(int tabId, long startDay, int ruleCount, List<Integer> rules,
+                                         int packageCount, List<String> packages, String selected, long after, int limit);
 
-    //查询最新的收藏的通知列表
-    @Query("select * from notificationdata where id>:id and lock=1 order by id asc limit :pageSize")
-    List<NotificationData> findNewLockDataList(int id, int pageSize);
+    @Query("SELECT COUNT(*)" + CATEGORY + " AND readType = 0")
+    int countUnread(int tabId, long startDay, int ruleCount, List<Integer> rules,
+                    int packageCount, List<String> packages);
 
-    //查询收藏的通知数量
-    @Query("select count(*) from notificationdata where lock=1")
-    Long queryLockDataCount();
-
-    //查询全部的收藏通知未读数量
-    @Query("select count(*) from notificationdata where lock=1 and readType=0")
-    Long queryLockDataNoRead();
-
-    //更新收藏的通知已读功能
-    @Query("update notificationdata set readType=1 where lock=1 and id <=:id")
-    void updateLockDataRead(int id);
-
-    //查询指定关联规则的通知列表
-    @Query("select * from notificationdata where id>:id " +
-            "and (:startDay=-1 or postTime>=:startDay) " +
-            "and (:ruIdSize=0 or ruleId in (:ruIds)) " +
-            "and (:pkgSize=0 or packageName in (:pkgs)) " +
-            "order by id asc limit :pageSize")
-    List<NotificationData> findNewRuleDataList(int id, long startDay,
-                                               int ruIdSize, List<Integer> ruIds,
-                                               int pkgSize, List<String> pkgs, int pageSize);
-
-    //查询指定关联规则的通知数量
-    @Query("select count(*) from notificationdata where" +
-            "(:startDay=-1 or postTime>=:startDay) " +
-            "and (:pkgSize=0 or packageName in (:pkgs)) " +
-            "and (:ruIdSize=0 or ruleId in (:ruIds))")
-    Long queryRuleDataCount(long startDay, int ruIdSize, List<Integer> ruIds, int pkgSize, List<String> pkgs);
-
-    //查询指定关联规则通知未读数量
-    @Query("select count(*) from notificationdata where" +
-            " readType=0 " +
-            "and (:startDay=-1 or postTime>=:startDay) " +
-            "and (:pkgSize=0 or packageName in (:pkgs)) " +
-            "and (:ruIdSize=0 or ruleId in (:ruIds))")
-    Long queryRuleDataNotRead(long startDay, int ruIdSize, List<Integer> ruIds, int pkgSize, List<String> pkgs);
-
-    //更新指定关联规则通知已读功能
-    @Query("update notificationdata set readType=1 where " +
-            "(:startDay=-1 or postTime>=:startDay) " +
-            "and (:pkgSize=0 or packageName in (:pkgs)) " +
-            "and (:ruIdSize=0 or ruleId in (:ruIds)) " +
-            "and id <=:id")
-    void updateRuleDataRead(long startDay, int ruIdSize, List<Integer> ruIds, int pkgSize, List<String> pkgs, int id);
-
-    //查询更多的全部的通知列表
-    @Query("select * from notificationdata where id<:id  order by id desc limit :pageSize ")
-    List<NotificationData> findOldAllDataList(int id, int pageSize);
-
-    //查询更多的的收藏的通知列表
-    @Query("select * from notificationdata where id<:id and lock=1 order by id desc limit :pageSize")
-    List<NotificationData> findOldLockDataList(int id, int pageSize);
-
-    //查询更多指定关联规则的通知列表
-    @Query("select * from notificationdata where " +
-            "id<:id " +
-            "and (:startDay=-1 or postTime>=:startDay) " +
-            "and (:ruIdSize=0 or ruleId in (:ruIds)) " +
-            "and (:pkgSize=0 or packageName in (:pkgs)) " +
-            "order by id desc limit :pageSize")
-    List<NotificationData> findOldRuleDataList(int id, long startDay,
-                                               int ruIdSize, List<Integer> ruIds,
-                                               int pkgSize, List<String> pkgs, int pageSize);
-
+    @Query("UPDATE notificationdata SET readType = 1 WHERE id = :id AND readType = 0")
+    int markRead(int id);
 
     @Query("select * from notificationdata where ruleId=:ruleId order by id desc limit :start,:pageSize ")
     List<NotificationData> findDataByRuleList(int ruleId, long start, int pageSize);

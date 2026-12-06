@@ -70,6 +70,11 @@ public class DetailDialog extends BaseBottomSheetDialog<DialogDetailBinding> {
                 }
             }, 300);
         } else {
+            if (notificationData.getReadType() == 0 && notificationData.getId() > 0) {
+                NotificationDataService.markRead(notificationData.getId(), changed -> {
+                    if (changed > 0) EventBusUtil.sendEvent(new EventMessage<>(EventCodes.REFRESH_NOT_READ));
+                });
+            }
             onSetDataShow();
             buildBtnList();
         }
@@ -116,7 +121,11 @@ public class DetailDialog extends BaseBottomSheetDialog<DialogDetailBinding> {
                         ToastManager.get().showShortToast(StringUtil.getString(R.string.detail_collect_none_del));
                         return;
                     }
-                    EventBusUtil.sendEvent(new EventMessage<>(EventCodes.REFRESH_NOTIFICATION_DELETE, notificationData));
+                    NotificationData deleted = notificationData;
+                    NotificationDataService.deleteById(deleted.getId(), success -> {
+                        EventBusUtil.sendEvent(new EventMessage<>(EventCodes.REFRESH_NOTIFICATION_DELETE, deleted));
+                        ToastManager.get().noticeShortMessage(R.string.index_item_del_tip);
+                    });
                     close();
                 } else if (item.getName().startsWith(StringUtil.getString(R.string.detail_btn_lock))
                         || item.getName().startsWith(StringUtil.getString(R.string.detail_btn_unlock))) {
@@ -124,14 +133,15 @@ public class DetailDialog extends BaseBottomSheetDialog<DialogDetailBinding> {
                     int lock = notificationData.getLock();
                     lock = lock == 0 ? 1 : 0;
                     notificationData.setLock(lock);
-                    NotificationDataService.updateNotificationLock(notificationData.getId(), notificationData.getLock(), null);
+                    NotificationData changed = notificationData;
+                    NotificationDataService.updateNotificationLock(changed.getId(), lock, success ->
+                            EventBusUtil.sendEvent(new EventMessage<>(EventCodes.REFRESH_NOTIFICATION_LOCK, changed)));
                     if (lock == 1) {
                         ToastManager.get().noticeShortMessage(StringUtil.getString(R.string.detail_btn_lock_yes));
                     } else {
                         ToastManager.get().noticeShortMessage(StringUtil.getString(R.string.detail_btn_lock_no));
                     }
                     binding.ivLock.setVisibility(notificationData.getLock() == 1 ? View.VISIBLE : View.GONE);
-                    EventBusUtil.sendEvent(new EventMessage<>(EventCodes.REFRESH_NOTIFICATION_LOCK, notificationData));
                     buildBtnList();
                 } else if (item.getName().startsWith(StringUtil.getString(R.string.detail_btn_reHit))) {
                     //重新触发规则效果

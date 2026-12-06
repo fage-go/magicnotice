@@ -6,6 +6,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -15,8 +17,10 @@ import com.zhangshuo.common.base.BaseFragment;
 import com.zhangshuo.common.model.EventMessage;
 import com.zhangshuo.common.router.RouterUtil;
 import com.zhangshuo.common.util.AsyncCallback;
+import com.zhangshuo.common.util.LocalDataUtil;
 import com.zhangshuo.magicnotice.R;
 import com.zhangshuo.magicnotice.config.EventCodes;
+import com.zhangshuo.magicnotice.config.LocalDataKeys;
 import com.zhangshuo.magicnotice.config.RoutePaths;
 import com.zhangshuo.magicnotice.databinding.FragmentIndexBinding;
 import com.zhangshuo.magicnotice.db.model.CountInfo;
@@ -32,11 +36,20 @@ import java.util.List;
 public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
 
     private List<TabInfo> tabInfoList = new ArrayList<>();
+    private final MutableLiveData<Boolean> appSidebarVisible = new MutableLiveData<>();
+    private int unreadRequest;
     private boolean needResetTab = false;
     private FragmentStateAdapter adapter;
 
     @Override
     protected void initView() {
+        boolean showSidebar = LocalDataUtil.get().getData(LocalDataKeys.BKEY_SHOW_APP_SIDEBAR, true);
+        appSidebarVisible.setValue(showSidebar);
+        binding.tagAppSidebar.setChecked(showSidebar);
+        binding.tagAppSidebar.setOnCheckedChangeListener((button, checked) -> {
+            LocalDataUtil.get().saveData(LocalDataKeys.BKEY_SHOW_APP_SIDEBAR, checked);
+            appSidebarVisible.setValue(checked);
+        });
         binding.tvTitle.getPaint().setFakeBoldText(true);
         binding.flCleanData.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -85,6 +98,10 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
         binding.tabLayout.bindViewPager2(binding.viewPager, tabInfoList);
     }
 
+    LiveData<Boolean> getAppSidebarVisible() {
+        return appSidebarVisible;
+    }
+
     private void scrollTabToTop(int position) {
         TabInfo tabInfo = getTabInfoByPosition(position);
         if (tabInfo == null) return;
@@ -120,10 +137,13 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
         if (eventMessage.getCode() == EventCodes.RUNNING_STATUS) {
             boolean runningStatus = (boolean) eventMessage.getData();
             changeRunningStatus(runningStatus);
-        } else if (eventMessage.getCode() == EventCodes.INSERT_NEW_NOTIFICATION) {
+        } else if (eventMessage.getCode() == EventCodes.INSERT_NEW_NOTIFICATION
+                || eventMessage.getCode() == EventCodes.REFRESH_NOTIFICATION_DELETE
+                || eventMessage.getCode() == EventCodes.UPDATE_INDEX_NOTIFICATION) {
             refreshNoticeCount();
             refreshNotReadCount();
-        } else if (eventMessage.getCode() == EventCodes.REFRESH_NOT_READ) {
+        } else if (eventMessage.getCode() == EventCodes.REFRESH_NOT_READ
+                || eventMessage.getCode() == EventCodes.REFRESH_NOTIFICATION_LOCK) {
             refreshNotReadCount();
         } else if (eventMessage.getCode() == EventCodes.REFRESH_TAB_CONFIG) {
             getTabList();
@@ -153,6 +173,7 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
         } catch (Exception e) {
             e.printStackTrace();
         }
+        refreshNotReadCount();
         FragmentManager supportFragmentManager = getChildFragmentManager();
         List<Fragment> fragments = supportFragmentManager.getFragments();
         for (TabInfo tabInfo : tabInfoList) {
@@ -179,11 +200,13 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
     }
 
     private void refreshNotReadCount() {
-        if (tabInfoList == null) return;
-        NotificationDataService.queryNotReadCount(tabInfoList, new AsyncCallback<List<TabInfo>>() {
+        int request = ++unreadRequest;
+        List<TabInfo> snapshot = new ArrayList<>();
+        for (TabInfo tab : tabInfoList) snapshot.add(tab.copyNew());
+        NotificationDataService.queryNotReadCount(snapshot, new AsyncCallback<List<TabInfo>>() {
             @Override
             public void onSuccess(List<TabInfo> result) {
-                if (binding != null) {
+                if (request == unreadRequest && getView() != null) {
                     for (int i = 0; i < result.size(); i++) {
                         TabLayout.Tab tab = binding.tabLayout.getTabAt(i);
                         if (tab == null || tab.getCustomView() == null) continue;

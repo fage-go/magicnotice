@@ -1,7 +1,9 @@
 package com.zhangshuo.magicnotice.db.service;
 
-import android.text.TextUtils;
 import android.os.SystemClock;
+import android.text.TextUtils;
+
+import androidx.lifecycle.LiveData;
 
 import com.blankj.utilcode.util.AppUtils;
 import com.blankj.utilcode.util.FileUtils;
@@ -16,7 +18,7 @@ import com.zhangshuo.magicnotice.db.AppDatabase;
 import com.zhangshuo.magicnotice.db.model.ConfigRuleData;
 import com.zhangshuo.magicnotice.db.model.CountInfo;
 import com.zhangshuo.magicnotice.db.model.NotificationData;
-import com.zhangshuo.magicnotice.db.model.Page;
+import com.zhangshuo.magicnotice.db.model.NotificationApp;
 import com.zhangshuo.magicnotice.notice.model.NotificationInfo;
 import com.zhangshuo.magicnotice.ui.model.ConfigRuleModel;
 import com.zhangshuo.magicnotice.ui.model.TabInfo;
@@ -26,7 +28,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Callable;
@@ -66,33 +67,10 @@ public class NotificationDataService {
             public List<TabInfo> call() throws Exception {
                 for (int i = 0; i < tabInfoList.size(); i++) {
                     TabInfo tabInfo = tabInfoList.get(i);
-                    Long notReadNum = 0l;
-                    if (tabInfo.getId() == -2) {
-                        //全部
-                        notReadNum = AppDatabase.getInstance().notificationDataDao()
-                                .queryAllDataNotRead();
-                    } else if (tabInfo.getId() == -1) {
-                        //收藏
-                        notReadNum = AppDatabase.getInstance().notificationDataDao()
-                                .queryLockDataNoRead();
-                    } else {
-                        long startDay = -1;
-                        List<Integer> ruleIds = tabInfo.getRelationIdList();
-                        List<String> pkgNames = tabInfo.getRelationPkgList();
-                        Date todayYMD = TimeUtil.getTodayYMD();
-                        Calendar startCalendar = Calendar.getInstance(Locale.getDefault());
-                        startCalendar.setTime(todayYMD);
-                        //0,3,7 -> 今日，近三日，仅一周
-                        if (tabInfo.getRelationDateOffset() >= 0) {
-                            //今日
-                            startCalendar.add(Calendar.DAY_OF_MONTH, 0 - tabInfo.getRelationDateOffset());
-                            startDay = startCalendar.getTimeInMillis();
-                        }
-                        notReadNum = AppDatabase.getInstance().notificationDataDao()
-                                .queryRuleDataNotRead(startDay, ruleIds.size(), ruleIds,
-                                        pkgNames.size(), pkgNames);
-                    }
-                    tabInfo.setNotReadCount(notReadNum.intValue());
+                    List<Integer> rules = tabInfo.getRelationIdList();
+                    List<String> packages = tabInfo.getRelationPkgList();
+                    tabInfo.setNotReadCount(AppDatabase.getInstance().notificationDataDao().countUnread(
+                            tabInfo.getId(), categoryStartDay(tabInfo), rules.size(), rules, packages.size(), packages));
                 }
                 return tabInfoList;
             }
@@ -164,158 +142,39 @@ public class NotificationDataService {
         return "";
     }
 
-    public static void findNewAllNotificationList(int id, int pageSize, AsyncCallback<Page<NotificationData>> callback) {
-        findNewAllNotificationList(id, pageSize, true, callback);
+    public static long categoryStartDay(TabInfo tab) {
+        if (tab.getId() < 0 || tab.getRelationDateOffset() < 0) return -1;
+        Calendar start = Calendar.getInstance();
+        start.setTime(TimeUtil.getTodayYMD());
+        start.add(Calendar.DAY_OF_MONTH, -tab.getRelationDateOffset());
+        return start.getTimeInMillis();
     }
 
-    public static void findNewAllNotificationList(int id, int pageSize,
-                                         boolean markRead, AsyncCallback<Page<NotificationData>> callback) {
-        AsyncCallUtils.asyncCall(new Callable<Page<NotificationData>>() {
-            @Override
-            public Page<NotificationData> call() throws Exception {
-                List<NotificationData> newDataList = AppDatabase.getInstance().notificationDataDao()
-                        .findNewAllDataList(id, pageSize);
-                if (markRead && newDataList.size() > 0) {
-                    AppDatabase.getInstance().notificationDataDao()
-                            .updateAllDataRead(newDataList.get(newDataList.size() - 1).getId());
-                }
-                Collections.reverse(newDataList);
-                Long totalCount = AppDatabase.getInstance().notificationDataDao().queryAllDataCount();
-                return new Page(id, pageSize, totalCount, newDataList);
+    public static LiveData<List<NotificationApp>> observeCategoryApps(TabInfo tab, long startDay) {
+        List<Integer> rules = tab.getRelationIdList();
+        List<String> packages = tab.getRelationPkgList();
+        return AppDatabase.getInstance().notificationDataDao().observeApps(tab.getId(), startDay,
+                rules.size(), rules, packages.size(), packages);
+    }
+
+    public static void findCategoryMessages(TabInfo tab, long startDay, String selected, long cursor,
+                                            boolean newer, int limit, AsyncCallback<List<NotificationData>> callback) {
+        AsyncCallUtils.asyncCall(() -> {
+            List<Integer> rules = tab.getRelationIdList();
+            List<String> packages = tab.getRelationPkgList();
+            if (newer) {
+                List<NotificationData> rows = AppDatabase.getInstance().notificationDataDao().newerMessages(
+                        tab.getId(), startDay, rules.size(), rules, packages.size(), packages, selected, cursor, limit);
+                Collections.reverse(rows);
+                return rows;
             }
+            return AppDatabase.getInstance().notificationDataDao().olderMessages(
+                    tab.getId(), startDay, rules.size(), rules, packages.size(), packages, selected, cursor, limit);
         }, callback);
     }
 
-    public static void findNewLockNotificationList(int id, int pageSize, AsyncCallback<Page<NotificationData>> callback) {
-        findNewLockNotificationList(id, pageSize, true, callback);
-    }
-
-    public static void findNewLockNotificationList(int id, int pageSize,
-                                         boolean markRead, AsyncCallback<Page<NotificationData>> callback) {
-        AsyncCallUtils.asyncCall(new Callable<Page<NotificationData>>() {
-            @Override
-            public Page<NotificationData> call() throws Exception {
-                List<NotificationData> newDataList = AppDatabase.getInstance().notificationDataDao()
-                        .findNewLockDataList(id, pageSize);
-                if (markRead && newDataList.size() > 0) {
-                    AppDatabase.getInstance().notificationDataDao()
-                            .updateLockDataRead(newDataList.get(newDataList.size() - 1).getId());
-                }
-                Collections.reverse(newDataList);
-                Long totalCount = AppDatabase.getInstance().notificationDataDao().queryLockDataCount();
-                return new Page(id, pageSize, totalCount, newDataList);
-            }
-        }, callback);
-    }
-
-    public static void findNewRuleNotificationList(int id, int pageSize, TabInfo tabInfo, AsyncCallback<Page<NotificationData>> callback) {
-        findNewRuleNotificationList(id, pageSize, tabInfo, true, callback);
-    }
-
-    public static void findNewRuleNotificationList(int id, int pageSize, TabInfo tabInfo,
-                                         boolean markRead, AsyncCallback<Page<NotificationData>> callback) {
-        AsyncCallUtils.asyncCall(new Callable<Page<NotificationData>>() {
-            @Override
-            public Page<NotificationData> call() throws Exception {
-                long startDay = -1;
-                List<Integer> ruleIds = tabInfo.getRelationIdList();
-                List<String> pkgNames = tabInfo.getRelationPkgList();
-                Date todayYMD = TimeUtil.getTodayYMD();
-                Calendar startCalendar = Calendar.getInstance(Locale.getDefault());
-                startCalendar.setTime(todayYMD);
-                //0,3,7 -> 今日，近三日，仅一周
-                if (tabInfo.getRelationDateOffset() >= 0) {
-                    //今日
-                    startCalendar.add(Calendar.DAY_OF_MONTH, 0 - tabInfo.getRelationDateOffset());
-                    startDay = startCalendar.getTimeInMillis();
-                }
-                List<NotificationData> newDataList = AppDatabase.getInstance().notificationDataDao()
-                        .findNewRuleDataList(id, startDay, ruleIds.size(), ruleIds, pkgNames.size(), pkgNames, pageSize);
-                if (markRead && newDataList.size() > 0) {
-                    AppDatabase.getInstance().notificationDataDao()
-                            .updateRuleDataRead(startDay, ruleIds.size(), ruleIds, pkgNames.size(), pkgNames, newDataList.get(newDataList.size() - 1).getId());
-                }
-                Collections.reverse(newDataList);
-                Long totalCount = AppDatabase.getInstance().notificationDataDao().queryRuleDataCount(startDay, ruleIds.size(), ruleIds, pageSize, pkgNames);
-                return new Page(id, pageSize, totalCount, newDataList);
-            }
-        }, callback);
-    }
-
-
-    public static void findOldAllNotificationList(int id, int pageSize, AsyncCallback<Page<NotificationData>> callback) {
-        findOldAllNotificationList(id, pageSize, true, callback);
-    }
-
-    public static void findOldAllNotificationList(int id, int pageSize,
-                                         boolean markRead, AsyncCallback<Page<NotificationData>> callback) {
-        AsyncCallUtils.asyncCall(new Callable<Page<NotificationData>>() {
-            @Override
-            public Page<NotificationData> call() throws Exception {
-                List<NotificationData> oldDataList = AppDatabase.getInstance().notificationDataDao()
-                        .findOldAllDataList(id, pageSize);
-                if (markRead && oldDataList.size() > 0) {
-                    AppDatabase.getInstance().notificationDataDao()
-                            .updateAllDataRead(oldDataList.get(0).getId());
-                }
-                Long totalCount = AppDatabase.getInstance().notificationDataDao().queryAllDataCount();
-                return new Page(id, pageSize, totalCount, oldDataList);
-            }
-        }, callback);
-    }
-
-    public static void findOldLockNotificationList(int id, int pageSize, AsyncCallback<Page<NotificationData>> callback) {
-        findOldLockNotificationList(id, pageSize, true, callback);
-    }
-
-    public static void findOldLockNotificationList(int id, int pageSize,
-                                         boolean markRead, AsyncCallback<Page<NotificationData>> callback) {
-        AsyncCallUtils.asyncCall(new Callable<Page<NotificationData>>() {
-            @Override
-            public Page<NotificationData> call() throws Exception {
-                List<NotificationData> oldDataList = AppDatabase.getInstance().notificationDataDao()
-                        .findOldLockDataList(id, pageSize);
-                if (markRead && oldDataList.size() > 0) {
-                    AppDatabase.getInstance().notificationDataDao()
-                            .updateLockDataRead(oldDataList.get(0).getId());
-                }
-                Long totalCount = AppDatabase.getInstance().notificationDataDao().queryLockDataCount();
-                return new Page(id, pageSize, totalCount, oldDataList);
-            }
-        }, callback);
-    }
-
-    public static void findOldRuleNotificationList(int id, int pageSize, TabInfo tabInfo, AsyncCallback<Page<NotificationData>> callback) {
-        findOldRuleNotificationList(id, pageSize, tabInfo, true, callback);
-    }
-
-    public static void findOldRuleNotificationList(int id, int pageSize, TabInfo tabInfo,
-                                         boolean markRead, AsyncCallback<Page<NotificationData>> callback) {
-        AsyncCallUtils.asyncCall(new Callable<Page<NotificationData>>() {
-            @Override
-            public Page<NotificationData> call() throws Exception {
-                long startDay = -1;
-                List<Integer> ruleIds = tabInfo.getRelationIdList();
-                List<String> pkgNames = tabInfo.getRelationPkgList();
-                Date todayYMD = TimeUtil.getTodayYMD();
-                Calendar startCalendar = Calendar.getInstance(Locale.getDefault());
-                startCalendar.setTime(todayYMD);
-                //0,3,7 -> 今日，近三日，仅一周
-                if (tabInfo.getRelationDateOffset() >= 0) {
-                    //今日
-                    startCalendar.add(Calendar.DAY_OF_MONTH, 0 - tabInfo.getRelationDateOffset());
-                    startDay = startCalendar.getTimeInMillis();
-                }
-                List<NotificationData> oldDataList = AppDatabase.getInstance().notificationDataDao()
-                        .findOldRuleDataList(id, startDay, ruleIds.size(), ruleIds, pkgNames.size(), pkgNames, pageSize);
-                if (markRead && oldDataList.size() > 0) {
-                    AppDatabase.getInstance().notificationDataDao()
-                            .updateRuleDataRead(startDay, ruleIds.size(), ruleIds, pkgNames.size(), pkgNames, oldDataList.get(0).getId());
-                }
-                Long totalCount = AppDatabase.getInstance().notificationDataDao().queryRuleDataCount(startDay, ruleIds.size(), ruleIds, pkgNames.size(), pkgNames);
-                return new Page(id, pageSize, totalCount, oldDataList);
-            }
-        }, callback);
+    public static void markRead(int id, AsyncCallback<Integer> callback) {
+        AsyncCallUtils.asyncCall(() -> AppDatabase.getInstance().notificationDataDao().markRead(id), callback);
     }
 
     public static void findNotificationList(int ruleId, int page, int pageSize, AsyncCallback<List<NotificationData>> callback) {

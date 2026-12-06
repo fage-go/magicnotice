@@ -74,6 +74,31 @@
 
     </FrameLayout>
 
+    <ToggleButton
+        android:id="@+id/tag_app_sidebar"
+        android:layout_width="wrap_content"
+        android:layout_height="42dp"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp"
+        android:background="@drawable/bg_sidebar_tag"
+        android:backgroundTint="@null"
+        android:stateListAnimator="@null"
+        android:gravity="center"
+        android:textOn="@string/home_app_sidebar"
+        android:textOff="@string/home_app_sidebar"
+        android:textAllCaps="false"
+        android:textColor="@color/sidebar_tag_text"
+        android:textSize="13sp"
+        android:saveEnabled="false"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintLeft_toRightOf="@id/iv_run_status"
+        app:layout_constraintHorizontal_bias="1"
+        app:layout_constraintBottom_toBottomOf="@id/fl_search"
+        app:layout_constraintRight_toLeftOf="@id/fl_search"
+        app:layout_constraintTop_toTopOf="@id/fl_search" />
+
     <LinearLayout
         android:id="@+id/ll_index_tab"
         android:layout_width="match_parent"

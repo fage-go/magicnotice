@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.animation.ScaleAnimation;
 
 import androidx.annotation.NonNull;
+import androidx.lifecycle.LiveData;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -20,26 +21,32 @@ import com.zhangshuo.common.base.BaseFragment;
 import com.zhangshuo.common.listener.OnClickCallback;
 import com.zhangshuo.common.model.EventMessage;
 import com.zhangshuo.common.page.PageState;
-import com.zhangshuo.common.toast.ToastManager;
 import com.zhangshuo.common.util.AsyncCallback;
-import com.zhangshuo.common.util.EventBusUtil;
 import com.zhangshuo.magicnotice.R;
 import com.zhangshuo.magicnotice.config.EventCodes;
 import com.zhangshuo.magicnotice.databinding.FragmentIndexItemBinding;
 import com.zhangshuo.magicnotice.db.model.NotificationData;
-import com.zhangshuo.magicnotice.db.model.Page;
+import com.zhangshuo.magicnotice.db.model.NotificationApp;
 import com.zhangshuo.magicnotice.db.service.NotificationDataService;
 import com.zhangshuo.magicnotice.refresh.MRefreshView;
 import com.zhangshuo.magicnotice.ui.adapter.NotificationAdapter;
+import com.zhangshuo.magicnotice.ui.adapter.NotificationAppAdapter;
 import com.zhangshuo.magicnotice.ui.model.TabInfo;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.List;
 
 public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
+    private static final int PAGE_SIZE = 20;
     private TabInfo tabInfo;
+    private String selectedPackage;
+    private NotificationAppAdapter appAdapter;
+    private LiveData<List<NotificationApp>> appRows;
+    private long startDay;
     private boolean haveInit = false;
     private LinearLayoutManager linearLayoutManager;
+
     private boolean scrollToTopPending;
     private final Handler refreshHandler = new Handler(Looper.getMainLooper());
     private final Runnable liveRefresh = this::refreshNewAtTop;
@@ -90,6 +97,7 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
     protected void reSavedInstanceState(Bundle bundle) {
         super.reSavedInstanceState(bundle);
         if (bundle != null) {
+            selectedPackage = bundle.getString("selectedPackage");
             Serializable tabInfo = bundle.getSerializable("tabInfo");
             if (tabInfo instanceof TabInfo) {
                 this.tabInfo = (TabInfo) tabInfo;
@@ -101,13 +109,14 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putSerializable("tabInfo", tabInfo);
+        outState.putString("selectedPackage", selectedPackage);
     }
 
     @Override
     protected void initView() {
         Bundle arguments = getArguments();
         Serializable tabInfo = arguments.getSerializable("tabInfo");
-        if (tabInfo instanceof TabInfo) {
+        if (this.tabInfo == null && tabInfo instanceof TabInfo) {
             this.tabInfo = (TabInfo) tabInfo;
         }
         binding.refreshLayout.setOnRefreshLoadMoreListener(new OnRefreshLoadMoreListener() {
@@ -130,6 +139,10 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
         if (refreshHeader instanceof MRefreshView) {
             ((MRefreshView) refreshHeader).setTips(R.string.refresh_news_pull, R.string.refresh_news, R.string.refresh_news_all);
         }
+        appAdapter = new NotificationAppAdapter(this::selectApp);
+        appAdapter.setSelected(selectedPackage);
+        binding.rvApps.setLayoutManager(new LinearLayoutManager(getCtx()));
+        binding.rvApps.setAdapter(appAdapter);
         notificationAdapter = new NotificationAdapter(getCtx(), true);
         setAdapterHighLight();
         linearLayoutManager = new LinearLayoutManager(getCtx(), RecyclerView.VERTICAL, false);
@@ -173,6 +186,14 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
         });
     }
 
+    @Override
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        IndexFragment home = (IndexFragment) requireParentFragment();
+        home.getAppSidebarVisible().observe(getViewLifecycleOwner(), visible ->
+                binding.rvApps.setVisibility(visible ? View.VISIBLE : View.GONE));
+    }
+
     public boolean isForTab(int tabId) {
         TabInfo currentTab = tabInfo;
         if (currentTab == null && getArguments() != null) {
@@ -206,9 +227,9 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
         super.onResume();
         liveFailures = 0;
         liveRetryAt = 0;
-        if (!haveInit) {
-            queryDataList(true, true);
+        if (!haveInit || startDay != NotificationDataService.categoryStartDay(tabInfo)) {
             haveInit = true;
+            loadCategory();
         } else {
             haveNewRows = true;
         }
@@ -218,16 +239,6 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
         scheduleLiveRefresh();
     }
 
-    @Override
-    public void onDestroyView() {
-        refreshHandler.removeCallbacks(liveRefresh);
-        liveRefreshScheduled = false;
-        queriesInFlight = 0;
-        viewGeneration++;
-        haveInit = false;
-        super.onDestroyView();
-    }
-
     public void checkReset(TabInfo tab) {
         if (tabInfo == null || tab == null) return;
         if (tabInfo.getId() == tab.getId()) {
@@ -235,58 +246,69 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
                 this.tabInfo = tab;
                 setAdapterHighLight();
                 if (haveInit) {
-                    queryDataList(true, true);
+                    loadCategory();
                 }
             }
         }
     }
 
+    private void loadCategory() {
+        if (appRows != null) appRows.removeObservers(getViewLifecycleOwner());
+        startDay = NotificationDataService.categoryStartDay(tabInfo);
+        appRows = NotificationDataService.observeCategoryApps(tabInfo, startDay);
+        appRows.observe(getViewLifecycleOwner(), rows -> {
+            appAdapter.setApps(rows);
+            if (!appAdapter.contains(selectedPackage)) selectApp(null);
+        });
+        queryDataList(true, true);
+    }
+
+    private void selectApp(String packageName) {
+        if (TextUtils.equals(selectedPackage, packageName)) return;
+        selectedPackage = packageName;
+        appAdapter.setSelected(packageName);
+        scrollToTop();
+        notificationAdapter.cleanData();
+        binding.pageViewResult.changePageState(PageState.content());
+        queryDataList(true, true);
+    }
+
+    @Override
+    public void onDestroyView() {
+        refreshHandler.removeCallbacks(liveRefresh);
+        liveRefreshScheduled = false;
+        queriesInFlight = 0;
+        viewGeneration++;
+        haveInit = false;
+        appRows = null;
+        super.onDestroyView();
+    }
+
     @Override
     public void onReceiveEvent(EventMessage eventMessage) {
         super.onReceiveEvent(eventMessage);
-        if (eventMessage.getCode() == EventCodes.INSERT_NEW_NOTIFICATION) {
+        if (!haveInit) return;
+        int code = eventMessage.getCode();
+        if (code == EventCodes.UPDATE_INDEX_NOTIFICATION) {
+            queryDataList(true, true);
+        } else if (code == EventCodes.INSERT_NEW_NOTIFICATION) {
             haveNewRows = true;
             scheduleLiveRefresh();
-        } else if (eventMessage.getCode() == EventCodes.UPDATE_INDEX_NOTIFICATION) {
-            queryDataList(true, true);
-        } else if (eventMessage.getCode() == EventCodes.REFRESH_NOTIFICATION_LOCK) {
-            //如果不是-1
-            if (tabInfo == null) return;
-            NotificationData notificationData = (NotificationData) eventMessage.getData();
-            if (notificationData == null) return;
-            if (-1 == tabInfo.getId()) {
-                //如果是收藏
-                if (notificationData.getLock() == 1) {
-                    notificationAdapter.addItemData(0, notificationData);
-                    binding.rvList.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            binding.rvList.smoothScrollToPosition(0);
-                        }
-                    });
-                } else {
-                    int position = notificationAdapter.getPositionById(notificationData.getId());
-                    if (position >= 0) {
-                        notificationAdapter.removeItem(position);
-                    }
-                }
-            } else {
-                //更新
-                int position = notificationAdapter.getPositionById(notificationData.getId());
-                if (position >= 0) {
-                    NotificationData item = notificationAdapter.getItem(position);
-                    item.setLock(notificationData.getLock());
-                    notificationAdapter.notifyItemChanged(position);
-                }
+        } else if (code == EventCodes.REFRESH_NOTIFICATION_LOCK || code == EventCodes.REFRESH_NOTIFICATION_DELETE) {
+            NotificationData changed = (NotificationData) eventMessage.getData();
+            if (changed == null) return;
+            if (queriesInFlight != 0 || (tabInfo.getId() == -1 && code == EventCodes.REFRESH_NOTIFICATION_LOCK)) {
+                queryDataList(true, true);
+                return;
             }
-        } else if (eventMessage.getCode() == EventCodes.REFRESH_NOTIFICATION_DELETE) {
-            NotificationData notificationData = (NotificationData) eventMessage.getData();
-            if (notificationData == null) return;
-            int position = notificationAdapter.getPositionById(notificationData.getId());
-            if (position >= 0) {
+            int position = notificationAdapter.getPositionById(changed.getId());
+            if (position < 0) return;
+            if (code == EventCodes.REFRESH_NOTIFICATION_DELETE) {
                 notificationAdapter.removeItem(position);
-                NotificationDataService.deleteById(notificationData.getId(), null);
-                ToastManager.get().noticeShortMessage(R.string.index_item_del_tip);
+                updatePageState();
+            } else {
+                notificationAdapter.getItem(position).setLock(changed.getLock());
+                notificationAdapter.notifyItemChanged(position);
             }
         }
     }
@@ -306,120 +328,86 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
     }
 
     private void queryDataList(boolean refresh, boolean allData, boolean live) {
-        if (tabInfo == null || binding == null) return;
+        if (tabInfo == null || getView() == null) return;
+        if (startDay != NotificationDataService.categoryStartDay(tabInfo)) {
+            loadCategory();
+            return;
+        }
+        List<NotificationData> current = notificationAdapter.getDataList();
+        boolean newer = refresh && !allData && !current.isEmpty();
+        boolean replace = refresh && !newer;
+        long cursor = Long.MAX_VALUE;
+        if (newer) cursor = current.get(0).getId();
+        else if (!refresh && !current.isEmpty()) cursor = current.get(current.size() - 1).getId();
+
         final int generation = viewGeneration;
         final int manualGeneration = live ? manualQueryGeneration : ++manualQueryGeneration;
         queriesInFlight++;
-        AsyncCallback<Page<NotificationData>> callback = new AsyncCallback<Page<NotificationData>>() {
-            @Override
-            public void onSuccess(Page<NotificationData> result) {
-                if (generation != viewGeneration || getView() == null) return;
-                queriesInFlight--;
-                if (live && (!isResumed() || !atTop() || queriesInFlight != 0
-                        || manualGeneration != manualQueryGeneration)) {
-                    haveNewRows = true;
-                    scheduleLiveRefresh();
-                    return;
-                }
-                liveFailures = 0;
-                liveRetryAt = 0;
-                int size = result.getCount();
-                if (refresh) {
-                    //如果是刷新
-                    if (allData) {
-                        notificationAdapter.getDataList().clear();
-                        notificationAdapter.addData(result.getDataList(), true);
-                        EventBusUtil.sendEvent(new EventMessage<>(EventCodes.REFRESH_NOT_READ));
-                    } else {
-                        if (size > 0) {
-                            notificationAdapter.getDataList().addAll(0, result.getDataList());
-                            notificationAdapter.notifyItemRangeInserted(0, size);
-                            if (notificationAdapter.getDataList().size() > 50) {
-                                int itemCount = 0;
-                                for (int i = 50; i < notificationAdapter.getItemCount(); i++) {
-                                    notificationAdapter.getDataList().remove(i);
-                                    i--;
-                                    itemCount++;
-                                }
-                                notificationAdapter.notifyItemRangeRemoved(50, itemCount);
-                            }
-                            EventBusUtil.sendEvent(new EventMessage<>(EventCodes.REFRESH_NOT_READ));
+        NotificationDataService.findCategoryMessages(tabInfo, startDay, selectedPackage, cursor, newer, PAGE_SIZE,
+                new AsyncCallback<List<NotificationData>>() {
+                    @Override
+                    public void onSuccess(List<NotificationData> rows) {
+                        if (generation != viewGeneration || getView() == null) return;
+                        queriesInFlight--;
+                        if (manualGeneration != manualQueryGeneration
+                                || (live && (!isResumed() || !atTop() || queriesInFlight != 0))) {
+                            if (live) haveNewRows = true;
+                            scheduleLiveRefresh();
+                            return;
                         }
+                        liveFailures = 0;
+                        liveRetryAt = 0;
+                        binding.refreshLayout.finishRefresh();
+                        binding.refreshLayout.finishLoadMore();
+                        if (replace) {
+                            notificationAdapter.addData(rows, true);
+                        } else if (newer && !rows.isEmpty()) {
+                            current.addAll(0, rows);
+                            notificationAdapter.notifyItemRangeInserted(0, rows.size());
+                            if (current.size() > 50) {
+                                int removed = current.size() - 50;
+                                current.subList(50, current.size()).clear();
+                                notificationAdapter.notifyItemRangeRemoved(50, removed);
+                            }
+                        } else if (!refresh && !rows.isEmpty()) {
+                            int first = current.size();
+                            current.addAll(rows);
+                            notificationAdapter.notifyItemRangeInserted(first, rows.size());
+                        }
+                        if (!newer) binding.refreshLayout.setNoMoreData(rows.size() < PAGE_SIZE);
+                        else if (!rows.isEmpty()) binding.refreshLayout.setNoMoreData(false);
+                        updatePageState();
+                        if (live && !rows.isEmpty()) linearLayoutManager.scrollToPositionWithOffset(0, 0);
+                        if (live && newer && rows.size() == PAGE_SIZE) haveNewRows = true;
+                        scheduleLiveRefresh();
                     }
-                    binding.refreshLayout.finishRefresh();
-                    binding.refreshLayout.setNoMoreData(false);
-                } else {
-                    //如果是上拉加载更多
-                    binding.refreshLayout.finishLoadMore();
-                    if (size > 0) {
-                        notificationAdapter.addData(result.getDataList());
-                        binding.refreshLayout.setNoMoreData(false);
-                    } else {
-                        binding.refreshLayout.setNoMoreData(true);
+
+                    @Override
+                    public void onError(Throwable error) {
+                        if (generation != viewGeneration || getView() == null) return;
+                        queriesInFlight--;
+                        if (manualGeneration != manualQueryGeneration) {
+                            if (live) haveNewRows = true;
+                            scheduleLiveRefresh();
+                            return;
+                        }
+                        if (live) {
+                            haveNewRows = true;
+                            liveFailures = Math.min(liveFailures + 1, MAX_AUTOMATIC_RETRIES + 1);
+                            liveRetryAt = SystemClock.uptimeMillis() +
+                                    Math.min(4000L, 500L << (liveFailures - 1));
+                            if (liveFailures <= MAX_AUTOMATIC_RETRIES) scheduleLiveRefresh();
+                            return;
+                        }
+                        if (binding.refreshLayout.isRefreshing()) binding.refreshLayout.finishRefresh(false);
+                        binding.refreshLayout.finishLoadMore(false);
+                        scheduleLiveRefresh();
                     }
-                }
+                });
+    }
 
-                binding.pageViewResult.changePageState(notificationAdapter.getItemCount() == 0
-                        ? PageState.empty() : PageState.content());
-                if (live && size > 0) linearLayoutManager.scrollToPositionWithOffset(0, 0);
-                if (live && !allData && size == 20) haveNewRows = true;
-                scheduleLiveRefresh();
-            }
-
-            @Override
-            public void onError(Throwable error) {
-                if (generation != viewGeneration) return;
-                queriesInFlight--;
-                if (getView() == null) return;
-                if (live) {
-                    haveNewRows = true;
-                    liveFailures = Math.min(liveFailures + 1, MAX_AUTOMATIC_RETRIES + 1);
-                    liveRetryAt = SystemClock.uptimeMillis() +
-                            Math.min(4000L, 500L << (liveFailures - 1));
-                    if (liveFailures <= MAX_AUTOMATIC_RETRIES) scheduleLiveRefresh();
-                    return;
-                }
-                if (refresh) binding.refreshLayout.finishRefresh(false);
-                else binding.refreshLayout.finishLoadMore(false);
-                scheduleLiveRefresh();
-            }
-        };
-        //如果是刷新
-        if (refresh && !allData) {
-            //下拉刷新还是全部刷新
-            int firstId = 0;
-            int pageSize = 20;
-            if (notificationAdapter.getItemCount() > 0) {
-                firstId = notificationAdapter.getItem(0).getId();
-            }
-            if (-2 == tabInfo.getId()) {
-                //如果是全部
-                NotificationDataService.findNewAllNotificationList(firstId, pageSize, !live, callback);
-            } else if (-1 == tabInfo.getId()) {
-                //如果是收藏
-                NotificationDataService.findNewLockNotificationList(firstId, pageSize, !live, callback);
-            } else {
-                //如果是其他的
-                NotificationDataService.findNewRuleNotificationList(firstId, pageSize, tabInfo, !live, callback);
-            }
-
-        } else {
-            //上拉加载更多
-            int lastId = Integer.MAX_VALUE;
-            int pageSize = 20;
-            if (!allData && notificationAdapter.getItemCount() > 0) {
-                lastId = notificationAdapter.getItem(notificationAdapter.getItemCount() - 1).getId();
-            }
-            if (-2 == tabInfo.getId()) {
-                //如果是全部
-                NotificationDataService.findOldAllNotificationList(lastId, pageSize, !live, callback);
-            } else if (-1 == tabInfo.getId()) {
-                //如果是收藏
-                NotificationDataService.findOldLockNotificationList(lastId, pageSize, !live, callback);
-            } else {
-                //如果是其他的
-                NotificationDataService.findOldRuleNotificationList(lastId, pageSize, tabInfo, !live, callback);
-            }
-        }
+    private void updatePageState() {
+        binding.pageViewResult.changePageState(notificationAdapter.getItemCount() == 0
+                ? PageState.empty() : PageState.content());
     }
 }
