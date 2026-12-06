@@ -58,7 +58,7 @@ public class NotificationAppAdapter extends RecyclerView.Adapter<NotificationApp
 
     @Override
     public int getItemCount() {
-        return apps.size() + 1;
+        return apps.size();
     }
 
     @NonNull
@@ -70,36 +70,33 @@ public class NotificationAppAdapter extends RecyclerView.Adapter<NotificationApp
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         ItemNotificationAppBinding item = holder.binding;
-        NotificationApp app = position == 0 ? null : apps.get(position - 1);
-        String key = app == null ? null : app.packageName;
-        String name = item.getRoot().getResources().getString(R.string.tab_default_name_all);
-        int unread = totalUnread;
+        NotificationApp app = apps.get(position);
+        String key = app.packageName;
+        String name = TextUtils.isEmpty(app.appName) ? key : app.appName;
+        int unread = app.unreadCount;
         item.fallback.setVisibility(View.GONE);
-        if (app == null) {
-            Glide.with(item.icon).clear(item.icon);
-            item.icon.setImageResource(R.drawable.ic_all_apps);
-        } else {
-            name = TextUtils.isEmpty(app.appName) ? key : app.appName;
-            unread = app.unreadCount;
-            item.fallback.setText(name.substring(0, name.offsetByCodePoints(0, 1)));
-            Glide.with(item.icon).load(app.logoPath).signature(new ObjectKey(key)).into(new DrawableImageViewTarget(item.icon) {
-                @Override
-                public void onLoadFailed(Drawable errorDrawable) {
-                    Drawable installedIcon = AppUtils.getAppIcon(key);
-                    super.onLoadFailed(installedIcon);
-                    if (installedIcon == null) item.fallback.setVisibility(View.VISIBLE);
-                }
-            });
-        }
+        item.fallback.setText(name.substring(0, name.offsetByCodePoints(0, 1)));
+        Glide.with(item.icon).load(app.logoPath).signature(new ObjectKey(key)).into(new DrawableImageViewTarget(item.icon) {
+            @Override
+            public void onLoadFailed(Drawable errorDrawable) {
+                Drawable installedIcon = AppUtils.getAppIcon(key);
+                super.onLoadFailed(installedIcon);
+                if (installedIcon == null) item.fallback.setVisibility(View.VISIBLE);
+            }
+        });
         boolean active = TextUtils.equals(selected, key);
         item.tile.setBackgroundResource(active ? R.drawable.bg_content_round : 0);
-        item.label.setVisibility(app == null ? View.VISIBLE : View.GONE);
+        item.label.setVisibility(View.GONE);
         item.badge.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
         item.badge.setText(unread > 99 ? "99+" : String.valueOf(unread));
         item.getRoot().setSelected(active);
         item.getRoot().setContentDescription(unread == 0 ? name :
                 item.getRoot().getResources().getString(R.string.app_filter_unread, name, unread));
         item.getRoot().setOnClickListener(v -> listener.select(key));
+    }
+
+    public int getTotalUnread() {
+        return totalUnread;
     }
 
     static class Holder extends RecyclerView.ViewHolder {

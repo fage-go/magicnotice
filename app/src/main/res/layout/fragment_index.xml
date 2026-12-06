@@ -74,31 +74,6 @@
 
     </FrameLayout>
 
-    <ToggleButton
-        android:id="@+id/tag_app_sidebar"
-        android:layout_width="wrap_content"
-        android:layout_height="42dp"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:paddingLeft="8dp"
-        android:paddingRight="8dp"
-        android:background="@drawable/bg_sidebar_tag"
-        android:backgroundTint="@null"
-        android:stateListAnimator="@null"
-        android:gravity="center"
-        android:textOn="@string/home_app_sidebar"
-        android:textOff="@string/home_app_sidebar"
-        android:textAllCaps="false"
-        android:textColor="@color/sidebar_tag_text"
-        android:textSize="13sp"
-        android:saveEnabled="false"
-        app:layout_constrainedWidth="true"
-        app:layout_constraintLeft_toRightOf="@id/iv_run_status"
-        app:layout_constraintHorizontal_bias="1"
-        app:layout_constraintBottom_toBottomOf="@id/fl_search"
-        app:layout_constraintRight_toLeftOf="@id/fl_search"
-        app:layout_constraintTop_toTopOf="@id/fl_search" />
-
     <LinearLayout
         android:id="@+id/ll_index_tab"
         android:layout_width="match_parent"
@@ -110,17 +85,21 @@
         app:layout_constraintTop_toBottomOf="@+id/tv_notice_count">
 
         <FrameLayout
-            android:id="@+id/ll_tab_set"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:paddingRight="10dp">
+            android:id="@+id/btn_app_sidebar"
+            android:layout_width="44dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="2dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/home_sidebar_open"
+            android:focusable="true">
 
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:background="@mipmap/icon_menu"
-                android:backgroundTint="@color/base_font_blue" />
+                android:backgroundTint="@color/base_font_blue"
+                android:importantForAccessibility="no" />
         </FrameLayout>
 
         <com.zhangshuo.magicnotice.ui.view.MTabLayoutView

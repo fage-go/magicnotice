@@ -273,20 +273,11 @@
     <string name="broadcast_ui_txt">Content</string>
     <string name="broadcast_ui_suffix">Suffix</string>
     <string name="broadcast_ui_input">input contents</string>
-    <string name="set_ui_language">Language</string>
     <string name="set_ui_pro">Get Pro Version</string>
     <string name="set_ui_pro_go">GET</string>
     <string name="set_ui_pro_tip">Get unlimited reminder settings and rule configurations for the Pro version.</string>
     <string name="set_ui_pro_tip_config">Only 1 reminder can be configured!\nGet unlimited reminder settings and rule configurations for the Pro version.</string>
     <string name="set_ui_pro_tip_rule">Only 2 rules can be configured!\nGet unlimited reminder settings and rule configurations for the Pro version.</string>
-    <string name="set_ui_language_value">Chinese</string>
-    <string name="set_language_ui_title">Select</string>
-    <string name="set_language_ui_default">Default</string>
-    <string name="set_language_ui_select">简体中文</string>
-    <string name="set_language_ui_chinese">简体中文</string>
-    <string name="set_language_ui_chinese_tip">中文</string>
-    <string name="set_language_ui_english">English</string>
-    <string name="set_language_ui_english_tip">English</string>
     <string name="txt_nick_name_hit">input nickname</string>
     <string name="txt_nick_name_tip">set nickname</string>
     <string name="txt_feed_back">Feedback</string>
@@ -390,12 +381,12 @@
     <string name="save_picture_title">Save Shadow</string>
     <string name="save_picture_mode">Dark Mode</string>
     <string name="save_picture_app_name">Name</string>
-    <string name="show_wx_tip">关注微信公众号</string>
+    <string name="show_wx_tip">Follow on WeChat</string>
     <string name="show_wx_account_name" translatable="false">发哥聊一聊AI</string>
     <string name="show_wx_qr_description">@string/show_wx_account_name</string>
-    <string name="show_wx_tip_download">下载二维码</string>
-    <string name="show_wx_content_tip">在微信搜索「%1$s」\n关注公众号</string>
-    <string name="show_wx_copy">复制公众号并跳转</string>
+    <string name="show_wx_tip_download">Download QR code</string>
+    <string name="show_wx_content_tip">Search WeChat for “%1$s”\nFollow the official account</string>
+    <string name="show_wx_copy">Copy account name and open WeChat</string>
     <string name="show_email_tip">Contact Us</string>
     <string name="show_email_title">Email Title</string>
     <string name="show_email_content">Email Content</string>
@@ -500,7 +491,6 @@
     <string name="judge_cache_f">start by</string>
     <string name="judge_cache_g">end by</string>
     <string name="judge_phone_status">Incoming Call</string>
-    <string name="home_app_sidebar">App sidebar</string>
     <string name="app_filter_unread">%1$s, %2$d unread</string>
     <string name="tab_default_name_all">All</string>
     <string name="tab_default_name_collect">Collect</string>
@@ -596,7 +586,7 @@
     <string name="tab_config_dialog_week">nearly a week</string>
     <string name="tab_config_dialog_have_select">%d selected</string>
     <string name="index_item_del_tip">It\'s has been deleted</string>
-    <string name="set_show_float_tip">进入公众号了解更多浮窗功能</string>
+    <string name="set_show_float_tip">Follow our WeChat account for more floating-window features</string>
     <string name="set_fingerprint_no_support">Does not support fingerprint</string>
     <string name="set_fingerprint_no_set">Please set up a lock screen and add a fingerprint first</string>
     <string name="set_fingerprint_no_one">You need to add at least one fingerprint in system settings</string>
@@ -790,4 +780,8 @@
     <string name="rule_backup_unsupported">This backup format or version is not supported. Nothing was imported.</string>
     <string name="rule_backup_too_large">The file or its contents exceed the rule backup limits.</string>
     <string name="rule_backup_import_done">Rules were added and are off by default.</string>
+    <string name="home_group_settings">Group settings</string>
+    <string name="home_all_apps">All apps</string>
+    <string name="home_sidebar_open">Show app list</string>
+    <string name="home_sidebar_close">Hide app list</string>
 </resources>

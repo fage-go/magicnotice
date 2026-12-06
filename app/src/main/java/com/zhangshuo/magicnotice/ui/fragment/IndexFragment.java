@@ -43,12 +43,11 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
 
     @Override
     protected void initView() {
-        boolean showSidebar = LocalDataUtil.get().getData(LocalDataKeys.BKEY_SHOW_APP_SIDEBAR, true);
-        appSidebarVisible.setValue(showSidebar);
-        binding.tagAppSidebar.setChecked(showSidebar);
-        binding.tagAppSidebar.setOnCheckedChangeListener((button, checked) -> {
-            LocalDataUtil.get().saveData(LocalDataKeys.BKEY_SHOW_APP_SIDEBAR, checked);
-            appSidebarVisible.setValue(checked);
+        setSidebarVisible(LocalDataUtil.get().getData(LocalDataKeys.BKEY_SHOW_APP_SIDEBAR, false));
+        binding.btnAppSidebar.setOnClickListener(v -> {
+            boolean visible = !Boolean.TRUE.equals(appSidebarVisible.getValue());
+            LocalDataUtil.get().saveData(LocalDataKeys.BKEY_SHOW_APP_SIDEBAR, visible);
+            setSidebarVisible(visible);
         });
         binding.tvTitle.getPaint().setFakeBoldText(true);
         binding.flCleanData.setOnClickListener(new View.OnClickListener() {
@@ -61,13 +60,6 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
             @Override
             public void onClick(View v) {
                 RouterUtil.get().navigation(RoutePaths.APP_ACTIVITY_SEARCH);
-            }
-        });
-        binding.llTabSet.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                needResetTab = true;
-                RouterUtil.get().navigation(RoutePaths.APP_ACTIVITY_TAB_CONFIG);
             }
         });
         adapter = new FragmentStateAdapter(this) {
@@ -96,6 +88,18 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
         binding.viewPager.setOrientation(ViewPager2.ORIENTATION_HORIZONTAL);
         binding.tabLayout.setOnTabDoubleTapListener(this::scrollTabToTop);
         binding.tabLayout.bindViewPager2(binding.viewPager, tabInfoList);
+    }
+
+    private void setSidebarVisible(boolean visible) {
+        appSidebarVisible.setValue(visible);
+        binding.btnAppSidebar.setSelected(visible);
+        binding.btnAppSidebar.setContentDescription(getString(
+                visible ? R.string.home_sidebar_close : R.string.home_sidebar_open));
+    }
+
+    void openGroupSettings() {
+        needResetTab = true;
+        RouterUtil.get().navigation(RoutePaths.APP_ACTIVITY_TAB_CONFIG);
     }
 
     LiveData<Boolean> getAppSidebarVisible() {

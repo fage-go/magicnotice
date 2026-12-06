@@ -25,6 +25,7 @@ import com.zhangshuo.common.util.AsyncCallback;
 import com.zhangshuo.magicnotice.R;
 import com.zhangshuo.magicnotice.config.EventCodes;
 import com.zhangshuo.magicnotice.databinding.FragmentIndexItemBinding;
+import com.zhangshuo.magicnotice.databinding.ItemNotificationAppBinding;
 import com.zhangshuo.magicnotice.db.model.NotificationData;
 import com.zhangshuo.magicnotice.db.model.NotificationApp;
 import com.zhangshuo.magicnotice.db.service.NotificationDataService;
@@ -143,6 +144,10 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
         appAdapter.setSelected(selectedPackage);
         binding.rvApps.setLayoutManager(new LinearLayoutManager(getCtx()));
         binding.rvApps.setAdapter(appAdapter);
+        binding.sidebarAllApps.icon.setImageResource(R.drawable.ic_all_apps);
+        binding.sidebarAllApps.label.setText(R.string.home_all_apps);
+        binding.sidebarAllApps.getRoot().setOnClickListener(v -> selectApp(null));
+        renderAllAppsRow();
         notificationAdapter = new NotificationAdapter(getCtx(), true);
         setAdapterHighLight();
         linearLayoutManager = new LinearLayoutManager(getCtx(), RecyclerView.VERTICAL, false);
@@ -190,8 +195,9 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         IndexFragment home = (IndexFragment) requireParentFragment();
+        binding.btnGroupSettings.setOnClickListener(v -> home.openGroupSettings());
         home.getAppSidebarVisible().observe(getViewLifecycleOwner(), visible ->
-                binding.rvApps.setVisibility(visible ? View.VISIBLE : View.GONE));
+                binding.appSidebar.setVisibility(visible ? View.VISIBLE : View.GONE));
     }
 
     public boolean isForTab(int tabId) {
@@ -259,14 +265,29 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
         appRows.observe(getViewLifecycleOwner(), rows -> {
             appAdapter.setApps(rows);
             if (!appAdapter.contains(selectedPackage)) selectApp(null);
+            else renderAllAppsRow();
         });
         queryDataList(true, true);
+    }
+
+    private void renderAllAppsRow() {
+        ItemNotificationAppBinding row = binding.sidebarAllApps;
+        int count = appAdapter.getTotalUnread();
+        boolean selected = selectedPackage == null;
+        row.tile.setBackgroundResource(selected ? R.drawable.bg_content_round : 0);
+        row.getRoot().setSelected(selected);
+        row.badge.setText(count > 99 ? "99+" : String.valueOf(count));
+        row.badge.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+        String title = getString(R.string.home_all_apps);
+        row.getRoot().setContentDescription(count == 0 ? title :
+                getString(R.string.app_filter_unread, title, count));
     }
 
     private void selectApp(String packageName) {
         if (TextUtils.equals(selectedPackage, packageName)) return;
         selectedPackage = packageName;
         appAdapter.setSelected(packageName);
+        renderAllAppsRow();
         scrollToTop();
         notificationAdapter.cleanData();
         binding.pageViewResult.changePageState(PageState.content());

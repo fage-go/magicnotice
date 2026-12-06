@@ -15,8 +15,8 @@ ext {
             minSdkVersion    : 23,
             targetSdkVersion : 30,
             buildToolsVersion: '30.0.2',
-            versionCode      : 1730,
-            versionName      : 'Cicada 1.7.3'
+            versionCode      : 1740,
+            versionName      : 'Cicada 1.7.4'
     ]
 
     // 三方依赖

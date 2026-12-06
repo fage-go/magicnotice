@@ -50,7 +50,6 @@ import com.zhangshuo.magicnotice.ui.MainActivity;
 import com.zhangshuo.magicnotice.ui.dialog.DeleteNoticeDialog;
 import com.zhangshuo.magicnotice.ui.dialog.ExposeDataDialog;
 import com.zhangshuo.magicnotice.ui.dialog.FingerPrintDialog;
-import com.zhangshuo.magicnotice.ui.dialog.SetLanguageDialog;
 import com.zhangshuo.magicnotice.ui.dialog.ShowEmailDialog;
 import com.zhangshuo.magicnotice.ui.dialog.SpecialKeepAliveDialog;
 import com.zhangshuo.magicnotice.ui.dialog.ShowWXDialog;
@@ -78,11 +77,6 @@ public class SetFragment extends BaseFragment<FragmentSetBinding>
                 showFastReplyDialog();
             }
         });
-        binding.clLanguage.setOnClickListener(v -> {
-            //语言设置
-            new SetLanguageDialog().show(getCtx());
-        });
-
         binding.switchFigure.setChecked(LocalDataUtil.get().getData(LocalDataKeys.BKEY_FINGURE_FLAG, false));
         binding.clFigureLock.setOnClickListener(v -> {
             //指纹锁

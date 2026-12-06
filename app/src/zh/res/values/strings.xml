@@ -273,20 +273,11 @@
     <string name="broadcast_ui_txt">内容</string>
     <string name="broadcast_ui_suffix">播报后缀</string>
     <string name="broadcast_ui_input">输入内容</string>
-    <string name="set_ui_language">语言设置</string>
     <string name="set_ui_pro">获取Pro版本</string>
     <string name="set_ui_pro_go">获取</string>
     <string name="set_ui_pro_tip">获取Pro版本开通不限制次数的提醒设置和规则配置</string>
     <string name="set_ui_pro_tip_config">当前只能配置1次提醒!\n获取Pro版本开通不限制次数的提醒设置和规则配置</string>
     <string name="set_ui_pro_tip_rule">当前只能配置2次规则!\n获取Pro版本开通不限制次数的提醒设置和规则配置</string>
-    <string name="set_ui_language_value">中文</string>
-    <string name="set_language_ui_title">选择语言</string>
-    <string name="set_language_ui_default">系统默认</string>
-    <string name="set_language_ui_select">简体中文</string>
-    <string name="set_language_ui_chinese">简体中文</string>
-    <string name="set_language_ui_chinese_tip">中文</string>
-    <string name="set_language_ui_english">英文</string>
-    <string name="set_language_ui_english_tip">English</string>
     <string name="txt_nick_name_hit">请输入昵称</string>
     <string name="txt_nick_name_tip">设置昵称</string>
     <string name="txt_feed_back">意见反馈</string>
@@ -498,7 +489,6 @@
     <string name="judge_cache_f">以这开始</string>
     <string name="judge_cache_g">以这结尾</string>
     <string name="judge_phone_status">来电提醒</string>
-    <string name="home_app_sidebar">应用栏</string>
     <string name="app_filter_unread">%1$s，%2$d 条未读</string>
     <string name="tab_default_name_all">全部</string>
     <string name="tab_default_name_collect">收藏</string>
@@ -788,4 +778,8 @@
     <string name="rule_backup_unsupported">不支持此备份格式或版本，未导入。</string>
     <string name="rule_backup_too_large">规则文件或内容超过新版备份限制。</string>
     <string name="rule_backup_import_done">规则已追加，默认关闭。</string>
+    <string name="home_group_settings">分组设置</string>
+    <string name="home_all_apps">全部应用</string>
+    <string name="home_sidebar_open">展开应用列表</string>
+    <string name="home_sidebar_close">收起应用列表</string>
 </resources>

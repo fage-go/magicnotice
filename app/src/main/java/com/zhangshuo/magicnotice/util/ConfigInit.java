@@ -36,7 +36,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
-import java.util.Locale;
 
 public class ConfigInit {
     private static boolean haveInit = false;
@@ -55,7 +54,7 @@ public class ConfigInit {
         haveInit = true;
         ConfigRuleModel[] configRuleModels = null;
         AsyncCallback<Boolean> asyncCallback = null;
-        if (ConfigInit.isBuildTypeZH() || Locale.CHINA.equals(Locale.getDefault())) {
+        if (ConfigInit.isBuildTypeZH()) {
             //如果是中文
             // 定时通知
             ConfigRuleModel scheduleMode = buildScheduleMode();

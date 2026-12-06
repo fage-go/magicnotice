@@ -1,5 +1,8 @@
 package com.zhangshuo.magicnotice;
 
+import android.content.Context;
+import android.content.res.Configuration;
+
 import androidx.multidex.MultiDexApplication;
 
 import com.zhangshuo.common.AppUtil;
@@ -14,14 +17,17 @@ import java.util.Locale;
 public class MainApp extends MultiDexApplication {
 
     @Override
+    protected void attachBaseContext(Context base) {
+        Locale locale = ConfigInit.isBuildTypeZH() ? Locale.SIMPLIFIED_CHINESE : Locale.ENGLISH;
+        Locale.setDefault(locale);
+        Configuration configuration = new Configuration(base.getResources().getConfiguration());
+        configuration.setLocale(locale);
+        super.attachBaseContext(base.createConfigurationContext(configuration));
+    }
+
+    @Override
     public void onCreate() {
         super.onCreate();
-
-        if (ConfigInit.isBuildTypeZH() || Locale.CHINA.equals(Locale.getDefault())) {
-            Locale.setDefault(Locale.CHINA);
-        } else {
-            Locale.setDefault(Locale.ENGLISH);
-        }
 
         AppUtil.get().init(this);
         RouterUtil.get().init(this, RoutePaths.class);
