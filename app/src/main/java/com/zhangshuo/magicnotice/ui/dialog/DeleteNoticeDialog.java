@@ -13,6 +13,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 
+import com.blankj.utilcode.util.AppUtils;
 import com.zhangshuo.common.dialog.BaseBottomDialog;
 import com.zhangshuo.common.dialog.CommonDialog;
 import com.zhangshuo.common.dialog.LoadingFactory;
@@ -48,8 +49,32 @@ public class DeleteNoticeDialog extends BaseBottomDialog<DialogDeleteNoticeBindi
     private List<String> selectRuleNameList = new ArrayList<>();
     private TimePicker timePicker;
 
+    public DeleteNoticeDialog() {
+        this(null);
+    }
+
+    public DeleteNoticeDialog(String initialPackageName) {
+        if (!TextUtils.isEmpty(initialPackageName)) {
+            selectPkgNameList.add(initialPackageName);
+            String name = AppUtils.getAppName(initialPackageName);
+            selectAppNameList.add(TextUtils.isEmpty(name) ? initialPackageName : name);
+        }
+    }
+
+    private void renderAppFilter() {
+        if (selectPkgNameList.isEmpty()) {
+            binding.tvFilterApp.setText(getText(R.string.search_filter_all_app));
+        } else if (selectPkgNameList.size() == 1 && !selectAppNameList.isEmpty()) {
+            binding.tvFilterApp.setText(selectAppNameList.get(0));
+        } else {
+            binding.tvFilterApp.setText(getString(R.string.delete_dialog_select_app,
+                    String.valueOf(selectPkgNameList.size())));
+        }
+    }
+
     @Override
     public void initView() {
+        renderAppFilter();
         binding.tvCancel.setOnClickListener(v -> close());
         binding.tvConfirm.setOnClickListener(v -> doDelete());
 
@@ -65,11 +90,7 @@ public class DeleteNoticeDialog extends BaseBottomDialog<DialogDeleteNoticeBindi
                             selectPkgNameList.addAll(packageNameList);
                             selectAppNameList.clear();
                             selectAppNameList.addAll(nameList);
-                            if (packageNameList.isEmpty()) {
-                                binding.tvFilterApp.setText(getText(R.string.search_filter_all_app));
-                            } else {
-                                binding.tvFilterApp.setText(String.format(getString(R.string.delete_dialog_select_app), packageNameList.size() + ""));
-                            }
+                            renderAppFilter();
                         }
                     });
                 }

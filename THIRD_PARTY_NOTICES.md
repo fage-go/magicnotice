@@ -12,6 +12,7 @@
 | [1993hzw/Androids](https://github.com/1993hzw/Androids) | `common/.../pick/widget/` 的 ScrollPickerView 来源链接 | 不改变原权利声明 |
 | [dinuscxj/LoadingDrawable](https://github.com/dinuscxj/LoadingDrawable) | 动画适配代码，`common/.../view/loading/` | Copyright 2015–2019 dinus，[Apache-2.0](licenses/Apache-2.0.txt) |
 | [isee15/Lunar-Solar-Calendar-Converter](https://github.com/isee15/Lunar-Solar-Calendar-Converter) | 农历转换器及相关模型的适配代码 | Copyright (c) 2020 isee15，[MIT](licenses/isee15-MIT.txt) |
+| [Primer Octicons](https://github.com/primer/octicons) | 设置页 GitHub 图标，已转换为 Android VectorDrawable | [MIT](licenses/octicons-MIT.txt) |
 | [Gradle Wrapper](https://github.com/gradle/gradle) | Gradle 7.2 Wrapper 脚本和 JAR | [Apache-2.0](licenses/Apache-2.0.txt) |
 
 Gradle 下载的其他依赖不等同于此仓库内的源码；其许可条款以各依赖的发行内容为准。

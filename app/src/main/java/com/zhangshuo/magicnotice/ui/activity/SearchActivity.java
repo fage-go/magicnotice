@@ -39,9 +39,11 @@ import java.util.List;
 
 @Route(path = RoutePaths.APP_ACTIVITY_SEARCH)
 public class SearchActivity extends BaseActivity<ActivitySearchBinding> {
+    public static final String EXTRA_PACKAGE_NAME = "packageName";
+
     @Autowired
     String keyword;
-    @Autowired
+    @Autowired(name = EXTRA_PACKAGE_NAME)
     String packageName;
     @Autowired
     int ruleId = -1;
@@ -91,6 +93,8 @@ public class SearchActivity extends BaseActivity<ActivitySearchBinding> {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        setIntent(intent);
+        packageName = intent.getStringExtra(EXTRA_PACKAGE_NAME);
         getDefaultData();
         doSearch(true);
     }
@@ -99,10 +103,13 @@ public class SearchActivity extends BaseActivity<ActivitySearchBinding> {
         if (!TextUtils.isEmpty(keyword)) {
             binding.etFilterKeyword.setText(keyword);
         }
-        if (!TextUtils.isEmpty(packageName)) {
+        if (TextUtils.isEmpty(packageName)) {
+            appName = getString(R.string.search_filter_all_app);
+        } else {
             appName = AppUtils.getAppName(packageName);
-            binding.tvFilterApp.setText(appName);
+            if (TextUtils.isEmpty(appName)) appName = packageName;
         }
+        binding.tvFilterApp.setText(appName);
         if (ruleId != -1) {
             ConfigRuleDataService.findById(ruleId, new AsyncCallback<ConfigRuleModel>() {
                 @Override

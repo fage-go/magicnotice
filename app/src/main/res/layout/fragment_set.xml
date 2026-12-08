@@ -791,14 +791,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="10dp"
-                    android:background="@color/base_bg_default"
-                    android:visibility="gone" />
+                    android:background="@color/base_bg_default" />
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/cl_version"
                     android:layout_width="match_parent"
-                    android:layout_height="32dp"
-                    android:visibility="gone">
+                    android:layout_height="48dp"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
 
                     <TextView
                         android:id="@+id/tv_version_title"
@@ -825,7 +825,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginRight="10dp"
-                        android:text="1.0"
+                        tools:text="1.0"
                         android:textColor="@color/base_font_txt_sub"
                         android:textSize="14sp"
                         app:layout_constraintBottom_toBottomOf="parent"
@@ -944,48 +944,61 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </LinearLayout>
 
-            <androidx.constraintlayout.widget.ConstraintLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp"
                 android:paddingVertical="20dp">
 
                 <ImageView
                     android:id="@+id/iv_about_logo"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
-                    android:layout_marginLeft="80dp"
-                    android:layout_marginRight="10dp"
                     android:background="@mipmap/ic_launcher"
-                    app:layout_constraintBottom_toBottomOf="@+id/tv_about_slogan"
-                    app:layout_constraintLeft_toLeftOf="parent"
-                    app:layout_constraintTop_toTopOf="@+id/tv_about_name" />
+                    android:importantForAccessibility="no" />
 
-                <TextView
-                    android:id="@+id/tv_about_name"
+                <ImageButton
+                    android:id="@+id/btn_about_github"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/set_ui_github"
+                    android:focusable="true"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_about_github"
+                    android:tint="@color/base_font_title" />
+
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="10dp"
-                    android:text="@string/app_name"
-                    android:textColor="@color/base_font_txt"
-                    android:textFontWeight="500"
-                    android:textSize="16sp"
-                    app:layout_constraintLeft_toRightOf="@+id/iv_about_logo"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    android:layout_marginStart="4dp"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/tv_about_slogan"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:gravity="center"
-                    android:text="@string/app_slogan"
-                    android:textColor="@color/base_font_txt_sub"
-                    android:textSize="14sp"
-                    app:layout_constraintLeft_toLeftOf="@+id/tv_about_name"
-                    app:layout_constraintTop_toBottomOf="@+id/tv_about_name" />
+                    <TextView
+                        android:id="@+id/tv_about_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/app_name"
+                        android:textColor="@color/base_font_txt"
+                        android:textFontWeight="500"
+                        android:textSize="16sp" />
 
-            </androidx.constraintlayout.widget.ConstraintLayout>
+                    <TextView
+                        android:id="@+id/tv_about_slogan"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/app_slogan"
+                        android:textColor="@color/base_font_txt_sub"
+                        android:textSize="14sp" />
+
+                </LinearLayout>
+            </LinearLayout>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

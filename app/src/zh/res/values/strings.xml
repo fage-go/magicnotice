@@ -212,7 +212,9 @@
     <string name="set_ui_privacy">隐私政策</string>
     <string name="set_ui_cache">通知清理</string>
     <string name="set_ui_suggest">使用帮助&amp;意见反馈</string>
-    <string name="set_ui_version">检查版本</string>
+    <string name="set_ui_version">检查更新</string>
+    <string name="set_ui_external_open_failed">无法打开链接。</string>
+    <string name="set_ui_github">在 GitHub 查看通知了源码</string>
     <string name="set_ui_about">关于</string>
     <string name="set_ui_share">分享App</string>
     <string name="set_ui_export_data">导入/导出数据</string>

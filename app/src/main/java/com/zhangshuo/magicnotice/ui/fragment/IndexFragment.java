@@ -1,5 +1,6 @@
 package com.zhangshuo.magicnotice.ui.fragment;
 
+import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
@@ -26,6 +27,7 @@ import com.zhangshuo.magicnotice.databinding.FragmentIndexBinding;
 import com.zhangshuo.magicnotice.db.model.CountInfo;
 import com.zhangshuo.magicnotice.db.service.NotificationDataService;
 import com.zhangshuo.magicnotice.db.service.TabDataService;
+import com.zhangshuo.magicnotice.ui.activity.SearchActivity;
 import com.zhangshuo.magicnotice.ui.dialog.DeleteNoticeDialog;
 import com.zhangshuo.magicnotice.ui.model.TabInfo;
 
@@ -53,13 +55,15 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
         binding.flCleanData.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                new DeleteNoticeDialog().show(getCtx());
+                new DeleteNoticeDialog(getCurrentAppPackage()).show(getCtx());
             }
         });
         binding.flSearch.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                RouterUtil.get().navigation(RoutePaths.APP_ACTIVITY_SEARCH);
+                Bundle filters = new Bundle();
+                filters.putString(SearchActivity.EXTRA_PACKAGE_NAME, getCurrentAppPackage());
+                RouterUtil.get().navigation(RoutePaths.APP_ACTIVITY_SEARCH, filters);
             }
         });
         adapter = new FragmentStateAdapter(this) {
@@ -106,18 +110,26 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
         return appSidebarVisible;
     }
 
+    private String getCurrentAppPackage() {
+        IndexItemFragment page = getPageForPosition(binding.viewPager.getCurrentItem());
+        return page == null ? null : page.getSelectedPackage();
+    }
+
     private void scrollTabToTop(int position) {
+        IndexItemFragment page = getPageForPosition(position);
+        if (page != null) page.scrollToTop();
+    }
+
+    private IndexItemFragment getPageForPosition(int position) {
         TabInfo tabInfo = getTabInfoByPosition(position);
-        if (tabInfo == null) return;
+        if (tabInfo == null) return null;
         for (Fragment fragment : getChildFragmentManager().getFragments()) {
-            if (fragment instanceof IndexItemFragment) {
-                IndexItemFragment itemFragment = (IndexItemFragment) fragment;
-                if (itemFragment.isForTab(tabInfo.getId())) {
-                    itemFragment.scrollToTop();
-                    return;
-                }
+            if (fragment instanceof IndexItemFragment && fragment.isAdded() && !fragment.isRemoving()) {
+                IndexItemFragment page = (IndexItemFragment) fragment;
+                if (page.isForTab(tabInfo.getId())) return page;
             }
         }
+        return null;
     }
 
     @Override

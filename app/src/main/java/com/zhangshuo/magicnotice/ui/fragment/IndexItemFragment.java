@@ -283,6 +283,10 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
                 getString(R.string.app_filter_unread, title, count));
     }
 
+    String getSelectedPackage() {
+        return selectedPackage;
+    }
+
     private void selectApp(String packageName) {
         if (TextUtils.equals(selectedPackage, packageName)) return;
         selectedPackage = packageName;

@@ -9,6 +9,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.hardware.fingerprint.FingerprintManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
@@ -63,6 +64,8 @@ public class SetFragment extends BaseFragment<FragmentSetBinding>
         implements SpecialKeepAliveDialog.OnConfirm, BottomOptionDialog.OnOptionCallback {
     private boolean syncingListenerStatusDotSwitch;
     private boolean syncingAccessibilitySwitch;
+    private static final String MAGIC_NOTICE_UPDATE_URL = "https://hifage.com/projects/magicnotice/";
+    private static final String MAGIC_NOTICE_SOURCE_URL = "https://github.com/fage-go/magicnotice";
     private static final String ACCESSIBILITY_SETTINGS_PROMPT = "accessibility_settings_prompt";
     private static final String LISTENER_STATUS_DOT_CHOICES = "listener_status_dot_choices";
 
@@ -121,10 +124,8 @@ public class SetFragment extends BaseFragment<FragmentSetBinding>
                 new ShowEmailDialog().show(getContext());
             }
         });
-        binding.clVersion.setOnClickListener(v -> {
-            //版本更新
-//            UpdateUtil.check(getCtx(), true);
-        });
+        binding.clVersion.setOnClickListener(v -> openExternalPage(MAGIC_NOTICE_UPDATE_URL));
+        binding.btnAboutGithub.setOnClickListener(v -> openExternalPage(MAGIC_NOTICE_SOURCE_URL));
 //        if (AppUtil.isChineseLanguage()) {
 //            binding.clShare.setVisibility(View.VISIBLE);
 //            binding.clShare.setOnClickListener(v -> {
@@ -229,6 +230,16 @@ public class SetFragment extends BaseFragment<FragmentSetBinding>
         });
     }
 
+    private void openExternalPage(String url) {
+        Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        browser.addCategory(Intent.CATEGORY_BROWSABLE);
+        try {
+            startActivity(browser);
+        } catch (ActivityNotFoundException | SecurityException error) {
+            ToastManager.get().noticeShortMessage(getString(R.string.set_ui_external_open_failed));
+        }
+    }
+
     @Override
     public void onReceiveEvent(EventMessage eventMessage) {
         super.onReceiveEvent(eventMessage);
@@ -248,7 +259,9 @@ public class SetFragment extends BaseFragment<FragmentSetBinding>
             }
         });
         //设置版本
-        binding.tvAboutName.setText(getString(R.string.app_name) + " " + AppUtils.getAppVersionName());
+        String version = AppUtils.getAppVersionName();
+        binding.tvVersionValue.setText(version);
+        binding.tvAboutName.setText(getString(R.string.app_name) + " " + version);
     }
 
     @Override
