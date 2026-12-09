@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_line_fill">一句话填写</string>
+    <string name="one_line_test">测试草稿</string>
+    <string name="one_line_example">22:00 到次日 07:00，飞书通知包含「待审批」并排除「已审批」，就震两下，再把标题念出来</string>
+    <string name="one_line_review">填写草稿</string>
+    <string name="one_line_error_condition">请检查条件，写明应用并为关键词加引号。</string>
+    <string name="one_line_error_action">请确认动作，例如「震两下」或「播报标题」。</string>
+    <string name="one_line_error_conflict">条件或动作有冲突或重复，请检查原句。</string>
+    <string name="one_line_error_range">请检查句子长度和时间范围。</string>
+    <string name="one_line_name">%1$s通知</string>
+    <string name="one_line_choose_app">选择应用</string>
+    <string name="one_line_missing_app">「%1$s」不可用，请为草稿选择已安装的应用。</string>
+    <string name="one_line_sms_app">没有可用的默认短信应用，请选择接收短信的应用。</string>
+    <string name="one_line_delivery_app">请选择发送物流通知的应用。</string>
+    <string name="one_line_duplicate_app">有同名应用，请选择</string>
+    <string name="one_line_app_choice">%1$s（%2$s）</string>
+    <string name="one_line_removed_app">请在规则条件里选择已安装的应用。</string>
+    <string name="one_line_replace">替换当前的条件和动作？</string>
+    <string name="one_line_save_off">将规则保存为关闭状态？</string>
+    <string name="one_line_save">保存</string>
+    <string name="one_line_save_error">保存失败，请重试。</string>
+    <string name="one_line_listener_missing">通知使用权未开启。规则处理实际通知时需要此权限。</string>
+    <string name="one_line_retain_off">「保留原通知」已关闭。</string>
+    <string name="one_line_test_match">草稿匹配</string>
+    <string name="one_line_test_no_match">草稿不匹配</string>
+    <string name="one_line_test_unknown">无法确认草稿结果，请检查通知使用权。</string>
+    <string name="one_line_test_dnd">勿扰模式下跳过草稿</string>
+    <string name="one_line_copy_body">通知全文</string>
+    <string name="one_line_read_title">仅标题</string>
+    <string name="one_line_read_body">仅正文</string>
+    <plurals name="one_line_vibration_count">
+        <item quantity="other">震动 %d 次</item>
+    </plurals>
+    <string name="one_line_example_new">例如：收到飞书通知，正文包含待审批就震一下</string>
+    <string name="one_line_offline_hint">在本机生成，回填后请检查条件与动作。</string>
+    <string name="one_line_generate">立即生成</string>
+    <string name="one_line_use_draft">使用草稿</string>
+    <string name="one_line_review_toast">已回填草稿，保存前请检查；新规则默认关闭。</string>
+</resources>

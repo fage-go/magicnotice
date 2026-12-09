@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:background="@drawable/bg_dialog_bottom"
+    android:paddingStart="20dp" android:paddingTop="8dp" android:paddingEnd="20dp"
+    android:paddingBottom="20dp" android:focusableInTouchMode="true">
+    <View android:layout_width="40dp" android:layout_height="4dp"
+        android:layout_gravity="center_horizontal" android:background="@drawable/bg_dialog_line"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="14dp" android:text="@string/one_line_fill"
+        android:textColor="@color/base_font_title" android:textSize="18sp" android:textStyle="bold"/>
+    <EditText android:id="@+id/rule_sentence" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:background="@drawable/bg_forward_input"
+        android:gravity="top|start" android:hint="@string/one_line_example_new"
+        android:inputType="textMultiLine|textNoSuggestions" android:minLines="3" android:maxLines="4"
+        android:maxLength="350" android:padding="10dp" android:textColor="@color/base_font_title"
+        android:textColorHint="@color/base_font_txt_sub" android:textSize="16sp" android:saveEnabled="false"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+        android:text="@string/one_line_offline_hint" android:textColor="@color/base_font_txt_sub" android:textSize="13sp"/>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/rule_generate" android:layout_width="match_parent" android:layout_height="50dp"
+        android:layout_marginTop="14dp" android:text="@string/one_line_generate"
+        android:textColor="@color/base_white" android:textSize="16sp"
+        app:backgroundTint="@color/base_font_title" app:cornerRadius="4dp" />
+</LinearLayout>

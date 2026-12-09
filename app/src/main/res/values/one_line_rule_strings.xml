@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_line_fill">Fill from one sentence</string>
+    <string name="one_line_test">Test draft</string>
+    <string name="one_line_example">22:00 to next day 07:00, Feishu notification contains “Pending approval” and excludes “Approved”, then vibrate twice and read the title</string>
+    <string name="one_line_review">Fill draft</string>
+    <string name="one_line_error_condition">Check the conditions. Use an app name and keywords in quotes.</string>
+    <string name="one_line_error_action">Specify a supported action, such as “vibrate twice” or “read the title”.</string>
+    <string name="one_line_error_conflict">Some conditions or actions conflict or repeat. Check the sentence.</string>
+    <string name="one_line_error_range">Check the sentence length and time range.</string>
+    <string name="one_line_name">%1$s notifications</string>
+    <string name="one_line_choose_app">Choose app</string>
+    <string name="one_line_missing_app">“%1$s” is unavailable. Choose an installed app for this draft.</string>
+    <string name="one_line_sms_app">There is no available default SMS app. Choose the app that receives your texts.</string>
+    <string name="one_line_delivery_app">Choose the app that sends your delivery notifications.</string>
+    <string name="one_line_duplicate_app">Choose the matching app</string>
+    <string name="one_line_app_choice">%1$s (%2$s)</string>
+    <string name="one_line_removed_app">Choose an installed app in the rule conditions.</string>
+    <string name="one_line_replace">Replace the current conditions and actions?</string>
+    <string name="one_line_save_off">Save this rule switched off?</string>
+    <string name="one_line_save">Save</string>
+    <string name="one_line_save_error">Could not save the rule. Try again.</string>
+    <string name="one_line_listener_missing">Notification access is off. Live rules need this permission.</string>
+    <string name="one_line_retain_off">Keeping the original notification is switched off.</string>
+    <string name="one_line_test_match">Draft matches</string>
+    <string name="one_line_test_no_match">Draft does not match</string>
+    <string name="one_line_test_unknown">Draft result unavailable. Check notification access.</string>
+    <string name="one_line_test_dnd">Draft skipped because Do Not Disturb is active</string>
+    <string name="one_line_copy_body">Full notification body</string>
+    <string name="one_line_read_title">Title only</string>
+    <string name="one_line_read_body">Body only</string>
+    <plurals name="one_line_vibration_count">
+        <item quantity="one">%d pulse</item>
+        <item quantity="other">%d pulses</item>
+    </plurals>
+    <string name="one_line_example_new">For example: Feishu notifications contains “approval” then vibrate twice</string>
+    <string name="one_line_offline_hint">Runs on this device. Review the draft in the editor before saving.</string>
+    <string name="one_line_generate">Generate now</string>
+    <string name="one_line_use_draft">Use draft</string>
+    <string name="one_line_review_toast">Draft filled. Review it before saving; new drafts are saved off.</string>
+</resources>

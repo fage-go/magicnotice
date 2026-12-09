@@ -12,6 +12,7 @@ import android.view.Gravity;
 import android.view.View;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -26,6 +27,9 @@ import com.zhangshuo.common.toast.ToastManager;
 import com.zhangshuo.common.util.AsyncCallback;
 import com.zhangshuo.common.util.EventBusUtil;
 import com.zhangshuo.magicnotice.R;
+import com.zhangshuo.magicnotice.BuildConfig;
+import com.zhangshuo.magicnotice.ui.rule.OneLineRuleDialog;
+import com.zhangshuo.magicnotice.ui.rule.OneLineRuleDraft;
 import com.zhangshuo.magicnotice.config.CacheMemory;
 import com.zhangshuo.magicnotice.config.EventCodes;
 import com.zhangshuo.magicnotice.config.RoutePaths;
@@ -83,6 +87,11 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
                     RouterUtil.get().navigation(RoutePaths.APP_ACTIVITY_RULE_HIT_LIST, bundle);
                 }
             });
+        if (BuildConfig.DEBUG && configRuleId == 0 && copyRuleId == 0) {
+            setTitleBarOpt(R.drawable.ic_rule_generate, v -> new OneLineRuleDialog().show(this));
+            View generate = findViewById(com.zhangshuo.common.R.id.ll_opt);
+            if (generate != null) generate.setContentDescription(getString(R.string.one_line_fill));
+        }
         binding.etTitle.getPaint().setFakeBoldText(true);
         conditionsAdapter = new ConditionsAdapter(this);
         binding.rvConditions.setLayoutManager(new LinearLayoutManager(this, RecyclerView.VERTICAL, false));
@@ -234,13 +243,45 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
         });
     }
 
+    public void reviewGeneratedRule(ConfigRuleModel draft, String displayApp) {
+        if (conditionsAdapter.getItemCount() > 1 || behaviorAdapter.getItemCount() > 1) {
+            new AlertDialog.Builder(this)
+                    .setMessage(R.string.one_line_replace)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.one_line_use_draft, (dialog, which) -> applyGeneratedRule(draft, displayApp))
+                    .show();
+        } else applyGeneratedRule(draft, displayApp);
+    }
+
+    private void applyGeneratedRule(ConfigRuleModel draft, String displayApp) {
+        if (configRuleModel == null) configRuleModel = new ConfigRuleModel();
+        configRuleModel.setExtraConfig(OneLineRuleDraft.GENERATED_RULE);
+        if (TextUtils.isEmpty(binding.etTitle.getText().toString().trim())) {
+            binding.etTitle.setText(getString(R.string.one_line_name, displayApp));
+        }
+        conditionsAdapter.getDataList().clear();
+        conditionsAdapter.getDataList().addAll(draft.getConditionList());
+        conditionsAdapter.getDataList().add(new ConditionsModel(-1));
+        behaviorAdapter.getDataList().clear();
+        behaviorAdapter.getDataList().addAll(draft.getBehaviorList());
+        behaviorAdapter.getDataList().add(new BehaviorModel(-1));
+        conditionsAdapter.notifyDataSetChanged();
+        behaviorAdapter.notifyDataSetChanged();
+        binding.switchRetain.setChecked(true);
+        binding.scrollView.smoothScrollTo(0,0);
+        ToastManager.get().showShortToast(getString(R.string.one_line_review_toast));
+    }
+
     private void doSave(String ruleName) {
         if (configRuleModel == null) {
             configRuleModel = new ConfigRuleModel();
         }
         // Restored rules require a separate, explicit action on the rule-list switch.
         // Editing to review their contents must never activate them.
-        if (configRuleModel.getId() <= 0 || !configRuleModel.isBackupAppend()) {
+        boolean generated = OneLineRuleDraft.GENERATED_RULE.equals(configRuleModel.getExtraConfig());
+        if (generated && configRuleModel.getId() <= 0) {
+            configRuleModel.setOpen(false);
+        } else if (!generated && (configRuleModel.getId() <= 0 || !configRuleModel.isBackupAppend())) {
             configRuleModel.setOpen(true);
         }
         configRuleModel.setTagColor(selectTagColor);
