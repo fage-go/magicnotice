@@ -142,6 +142,7 @@ public class BehaviorAdapter extends BaseRAdapter<BehaviorModel> {
             case BehaviorModel.BehaviorType.BEHAVIOR_FULL_SCREEN:
             case BehaviorModel.BehaviorType.BEHAVIOR_NOTIFICATION:
             case BehaviorModel.BehaviorType.BEHAVIOR_WIDGET:
+            case BehaviorModel.BehaviorType.BEHAVIOR_FORWARD:
                 return R.layout.item_behavior_common;
             case BehaviorModel.BehaviorType.BEHAVIOR_BARRAGE:
                 return R.layout.item_behavior_barrage;
