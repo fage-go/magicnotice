@@ -1,9 +1,9 @@
 from pathlib import Path
 import argparse
 import pycrfsuite, json, gzip, hashlib
-cli=argparse.ArgumentParser(description='Export an existing synthetic-data CRFsuite pilot into the MagicNotice debug assets')
+cli=argparse.ArgumentParser(description='Export an existing synthetic-data CRFsuite pilot into the MagicNotice Chinese-language assets')
 cli.add_argument('pilot_retrain_directory', type=Path)
-cli.add_argument('--out', type=Path, default=Path('app/src/debug/assets'))
+cli.add_argument('--out', type=Path, default=Path('app/src/zh/assets'))
 args=cli.parse_args()
 src=args.pilot_retrain_directory
 dest=args.out

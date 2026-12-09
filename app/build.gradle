@@ -50,10 +50,12 @@ android {
         zh {
             dimension "language"
             resConfigs "zh"
+            buildConfigField "boolean", "SUPPORTS_ONE_LINE_RULE", "true"
         }
         en {
             dimension "language"
             resConfigs "en"
+            buildConfigField "boolean", "SUPPORTS_ONE_LINE_RULE", "false"
         }
     }
 

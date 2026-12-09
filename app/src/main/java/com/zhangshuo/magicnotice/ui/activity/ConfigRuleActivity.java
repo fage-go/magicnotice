@@ -87,7 +87,7 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
                     RouterUtil.get().navigation(RoutePaths.APP_ACTIVITY_RULE_HIT_LIST, bundle);
                 }
             });
-        if (BuildConfig.DEBUG && configRuleId == 0 && copyRuleId == 0) {
+        if (BuildConfig.SUPPORTS_ONE_LINE_RULE && configRuleId == 0 && copyRuleId == 0) {
             setTitleBarOpt(R.drawable.ic_rule_generate, v -> new OneLineRuleDialog().show(this));
             View generate = findViewById(com.zhangshuo.common.R.id.ll_opt);
             if (generate != null) generate.setContentDescription(getString(R.string.one_line_fill));

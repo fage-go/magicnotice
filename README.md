@@ -37,3 +37,7 @@ bash ./gradlew :app:assembleZhRelease :app:assembleEnRelease
 自动短信需要系统短信权限和默认短信 SIM 卡，发送标题和正文；运营商可能按分段计费。规则预览不真的转发，规则备份不包含接口地址、请求头或手机号；导入后需重新配置接收方。自动过滤常见验证码提示，仍建议把规则限制在需要的应用和通知上。
 
 Choose **Forward notification** when adding a rule action. Webhook POSTs the JSON fields listed above, with optional custom headers. Automatic SMS uses the default SIM and requires SMS permission. Rule previews never send, and exported backups omit forwarding destinations and headers.
+
+## 一句话生成规则（中文版试用）
+
+在「新增配置」右上角点击星形图标，输入一句中文指令并选择「立即生成」。识别在手机本地运行，支持部分和应用、关键词、振动、朗读或复制有关的表达。结果只回填当前编辑器；请核对、保存后再手动开启。不会生成短信或 Webhook 转发等外发动作。英文安装包暂不提供此入口。
