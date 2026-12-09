@@ -142,11 +142,11 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
         }
         appAdapter = new NotificationAppAdapter(this::selectApp);
         appAdapter.setSelected(selectedPackage);
-        binding.rvApps.setLayoutManager(new LinearLayoutManager(getCtx()));
-        binding.rvApps.setAdapter(appAdapter);
-        binding.sidebarAllApps.icon.setImageResource(R.drawable.ic_all_apps);
-        binding.sidebarAllApps.label.setText(R.string.home_all_apps);
-        binding.sidebarAllApps.getRoot().setOnClickListener(v -> selectApp(null));
+        binding.appSidebar.rvApps.setLayoutManager(new LinearLayoutManager(getCtx()));
+        binding.appSidebar.rvApps.setAdapter(appAdapter);
+        binding.appSidebar.sidebarAllApps.icon.setImageResource(R.drawable.ic_all_apps);
+        binding.appSidebar.sidebarAllApps.label.setText(R.string.home_all_apps);
+        binding.appSidebar.sidebarAllApps.getRoot().setOnClickListener(v -> selectApp(null));
         renderAllAppsRow();
         notificationAdapter = new NotificationAdapter(getCtx(), true);
         setAdapterHighLight();
@@ -195,9 +195,9 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         IndexFragment home = (IndexFragment) requireParentFragment();
-        binding.btnGroupSettings.setOnClickListener(v -> home.openGroupSettings());
+        binding.appSidebar.btnGroupSettings.setOnClickListener(v -> home.openGroupSettings());
         home.getAppSidebarVisible().observe(getViewLifecycleOwner(), visible ->
-                binding.appSidebar.setVisibility(visible ? View.VISIBLE : View.GONE));
+                binding.appSidebar.getRoot().setVisibility(Boolean.TRUE.equals(visible) ? View.VISIBLE : View.GONE));
     }
 
     public boolean isForTab(int tabId) {
@@ -271,7 +271,7 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
     }
 
     private void renderAllAppsRow() {
-        ItemNotificationAppBinding row = binding.sidebarAllApps;
+        ItemNotificationAppBinding row = binding.appSidebar.sidebarAllApps;
         int count = appAdapter.getTotalUnread();
         boolean selected = selectedPackage == null;
         row.tile.setBackgroundResource(selected ? R.drawable.bg_content_round : 0);

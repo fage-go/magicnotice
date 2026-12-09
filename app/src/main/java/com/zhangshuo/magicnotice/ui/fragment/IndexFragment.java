@@ -45,6 +45,12 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
 
     @Override
     protected void initView() {
+        binding.emptyAppSidebar.btnGroupSettings.setOnClickListener(v -> openGroupSettings());
+        binding.emptyAppSidebar.sidebarAllApps.icon.setImageResource(R.drawable.ic_all_apps);
+        binding.emptyAppSidebar.sidebarAllApps.label.setText(R.string.home_all_apps);
+        binding.emptyAppSidebar.sidebarAllApps.tile.setBackgroundResource(R.drawable.bg_content_round);
+        binding.emptyAppSidebar.sidebarAllApps.badge.setVisibility(View.GONE);
+        binding.emptyAppSidebar.sidebarAllApps.getRoot().setSelected(true);
         setSidebarVisible(LocalDataUtil.get().getData(LocalDataKeys.BKEY_SHOW_APP_SIDEBAR, false));
         binding.btnAppSidebar.setOnClickListener(v -> {
             boolean visible = !Boolean.TRUE.equals(appSidebarVisible.getValue());
@@ -85,6 +91,9 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
 
             @Override
             public boolean containsItem(long itemId) {
+                for (TabInfo tab : tabInfoList) {
+                    if (tab.getId() == itemId) return true;
+                }
                 return false;
             }
         };
@@ -96,9 +105,15 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
 
     private void setSidebarVisible(boolean visible) {
         appSidebarVisible.setValue(visible);
+        renderEmptyAppSidebar();
         binding.btnAppSidebar.setSelected(visible);
         binding.btnAppSidebar.setContentDescription(getString(
                 visible ? R.string.home_sidebar_close : R.string.home_sidebar_open));
+    }
+
+    private void renderEmptyAppSidebar() {
+        boolean show = tabInfoList.isEmpty() && Boolean.TRUE.equals(appSidebarVisible.getValue());
+        binding.emptyAppSidebar.getRoot().setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
     void openGroupSettings() {
@@ -184,6 +199,7 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
     private void setTabData(List<TabInfo> resultList) {
         tabInfoList.clear();
         tabInfoList.addAll(resultList);
+        renderEmptyAppSidebar();
         try {
             binding.viewPager.getAdapter().notifyDataSetChanged();
         } catch (Exception e) {
