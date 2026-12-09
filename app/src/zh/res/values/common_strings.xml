@@ -25,7 +25,7 @@
     <string name="calendar_six">六</string>
     <string name="calendar_day">日</string>
     <string name="app_sys_error">系统异常，请重新打开APP</string>
-    <string name="time_picker_year">年</string>
+    <string name="time_picker_year">%d年</string>
     <string name="time_picker_month">%02d月</string>
     <string name="time_picker_day">%02d日</string>
     <string name="time_picker_day_m">上午</string>
