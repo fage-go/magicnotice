@@ -7,6 +7,7 @@ import com.zhangshuo.magicnotice.R;
 import com.zhangshuo.magicnotice.db.model.NotificationData;
 import com.zhangshuo.magicnotice.ui.model.BehaviorModel;
 import com.zhangshuo.magicnotice.ui.model.ConfigRuleModel;
+import com.zhangshuo.magicnotice.ui.model.behavior.ForwardBehaviorModel;
 
 import java.util.List;
 
@@ -14,9 +15,17 @@ public class BehaviorHelper {
 
     public static final int TEST_NOTIFICATION_ID = -8888;
     public static void exec(NotificationData notificationData, List<BehaviorModel> behaviorList) {
+        dispatch(notificationData, behaviorList, false);
+    }
+
+    public static void execLive(NotificationData notificationData, List<BehaviorModel> behaviorList) {
+        dispatch(notificationData, behaviorList, true);
+    }
+
+    private static void dispatch(NotificationData notificationData, List<BehaviorModel> behaviorList, boolean live) {
         if (behaviorList == null) return;
         for (BehaviorModel behavior : behaviorList) {
-            if (behavior == null) continue;
+            if (behavior == null || (!live && behavior instanceof ForwardBehaviorModel)) continue;
             try {
                 behavior.exec(notificationData);
             } catch (RuntimeException e) {

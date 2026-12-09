@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingVertical="12dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/forward_title" android:textColor="@color/base_font_title" android:textStyle="bold" android:textSize="18sp" />
+    <RadioGroup android:id="@+id/forward_channel" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal">
+        <RadioButton android:id="@+id/forward_webhook" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:text="@string/forward_webhook" android:textColor="@color/base_font_title"/>
+        <RadioButton android:id="@+id/forward_sms" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:layout_marginStart="16dp" android:text="@string/forward_sms" android:textColor="@color/base_font_title"/>
+    </RadioGroup>
+    <LinearLayout android:id="@+id/forward_webhook_fields" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/forward_url"
+            android:text="@string/forward_url" android:textColor="@color/base_font_title" android:textStyle="bold"/>
+        <EditText android:id="@+id/forward_url" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:maxLength="2048" android:singleLine="true"
+            android:hint="https://example.com/hook" android:inputType="textUri" android:textSize="15sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/forward_headers"
+            android:text="@string/forward_headers" android:textColor="@color/base_font_title" android:textStyle="bold"/>
+        <EditText android:id="@+id/forward_headers" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minLines="2" android:maxLines="3" android:maxLength="3072" android:gravity="top"
+            android:hint="@string/forward_header_hint" android:inputType="textMultiLine|textNoSuggestions" android:textSize="15sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:text="@string/forward_webhook_tip" android:textColor="@color/base_font_txt_sub"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/forward_sms_fields" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:visibility="gone">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/forward_phone"
+            android:text="@string/forward_phone" android:textColor="@color/base_font_title" android:textStyle="bold"/>
+        <EditText android:id="@+id/forward_phone" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:maxLength="16" android:singleLine="true" android:hint="@string/forward_phone"
+            android:inputType="phone" android:textSize="15sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:text="@string/forward_sms_tip" android:textColor="@color/base_font_txt_sub"/>
+    </LinearLayout>
+</LinearLayout>

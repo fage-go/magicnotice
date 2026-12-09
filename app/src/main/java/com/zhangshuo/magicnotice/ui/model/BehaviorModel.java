@@ -9,6 +9,8 @@ import com.zhangshuo.magicnotice.db.model.NotificationData;
 import com.zhangshuo.magicnotice.ui.model.behavior.BarrageBehaviorModel;
 import com.zhangshuo.magicnotice.ui.model.behavior.BroadcastBehaviorModel;
 import com.zhangshuo.magicnotice.ui.model.behavior.CopyBehaviorModel;
+import com.zhangshuo.magicnotice.ui.model.behavior.ForwardBehaviorModel;
+import com.zhangshuo.magicnotice.ui.view.configrule.behavior.ForwardCBFragment;
 import com.zhangshuo.magicnotice.ui.model.behavior.FlashLightBehaviorModel;
 import com.zhangshuo.magicnotice.ui.model.behavior.FloatBallModel;
 import com.zhangshuo.magicnotice.ui.model.behavior.FullScreenBehaviorModel;
@@ -78,7 +80,8 @@ public class BehaviorModel {
             BehaviorType.BEHAVIOR_FULL_SCREEN,
             BehaviorType.BEHAVIOR_NOTIFICATION,
             BehaviorType.BEHAVIOR_WIDGET,
-            BehaviorType.BEHAVIOR_LIGHT
+            BehaviorType.BEHAVIOR_LIGHT,
+            BehaviorType.BEHAVIOR_FORWARD
     })
     public @interface BehaviorType {
         int BEHAVIOR_SHOCK = 2001;//震动提醒
@@ -93,11 +96,13 @@ public class BehaviorModel {
         int BEHAVIOR_NOTIFICATION = 2010;//通知栏收纳
         int BEHAVIOR_WIDGET = 2011;//小部件收纳
         int BEHAVIOR_LIGHT = 2012;//LED
+        int BEHAVIOR_FORWARD = 2013;
     }
 
     public static List<Integer> getBehaviorTypeList() {
         return Arrays.asList(
                 BehaviorType.BEHAVIOR_BARRAGE,
+                BehaviorType.BEHAVIOR_FORWARD,
                 BehaviorType.BEHAVIOR_FLOAT_BALL,
                 BehaviorType.BEHAVIOR_BROADCAST,
                 BehaviorType.BEHAVIOR_SOUND,
@@ -138,6 +143,8 @@ public class BehaviorModel {
                 return StringUtil.getString(R.string.config_rule_b_widget);
             case BehaviorType.BEHAVIOR_LIGHT:
                 return StringUtil.getString(R.string.config_rule_b_light);
+            case BehaviorType.BEHAVIOR_FORWARD:
+                return StringUtil.getString(R.string.forward_title);
         }
         return StringUtil.getString(R.string.config_rule_b_none);
     }
@@ -168,6 +175,8 @@ public class BehaviorModel {
                 return new WidgetCBFragment();
             case BehaviorType.BEHAVIOR_LIGHT:
                 return new LightCBFragment();
+            case BehaviorType.BEHAVIOR_FORWARD:
+                return new ForwardCBFragment();
         }
         return null;
     }
@@ -204,6 +213,8 @@ public class BehaviorModel {
                     behaviorModel = GsonUtils.convert(jsonObject.toString(), WidgetBehaviorModel.class);
                 } else if (type == BehaviorType.BEHAVIOR_LIGHT) {
                     behaviorModel = GsonUtils.convert(jsonObject.toString(), LightModel.class);
+                } else if (type == BehaviorType.BEHAVIOR_FORWARD) {
+                    behaviorModel = GsonUtils.convert(jsonObject.toString(), ForwardBehaviorModel.class);
                 }
                 if (behaviorModel == null) continue;
                 behaviorModelList.add(behaviorModel);

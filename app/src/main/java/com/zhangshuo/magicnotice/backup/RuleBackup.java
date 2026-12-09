@@ -78,7 +78,7 @@ public final class RuleBackup {
             JsonObject row = new JsonObject();
             row.addProperty("name", rule.name);
             row.add("conditions", parse(rule.conditions == null ? "[]" : rule.conditions));
-            row.add("behaviors", parse(rule.behaviors == null ? "[]" : rule.behaviors));
+            row.add("behaviors", exportBehaviors(array(parse(rule.behaviors == null ? "[]" : rule.behaviors), MAX_ITEMS)));
             row.addProperty("enabled", rule.wasEnabled);
             row.addProperty("retain", rule.retain);
             row.addProperty("collect", rule.collect);
@@ -130,6 +130,21 @@ public final class RuleBackup {
         return result;
     }
 
+    // Preserve the action and channel, but never export its destination or header values.
+    private static JsonArray exportBehaviors(JsonArray items) throws Invalid {
+        JsonArray result = new JsonArray();
+        for (JsonElement item : items) {
+            JsonObject raw = object(item);
+            if (integer(raw.get("type"), 2001, 2013) == 2013) {
+                JsonObject clean = new JsonObject();
+                clean.addProperty("type", 2013);
+                clean.addProperty("channel", raw.has("channel") && "sms".equals(string(raw.get("channel"))) ? "sms" : "webhook");
+                result.add(clean);
+            } else result.add(raw);
+        }
+        return result;
+    }
+
     private static Rule validateRule(JsonObject row) throws Invalid {
         exact(row, "name conditions behaviors enabled retain collect policy tagColor cleanTime");
         String name = string(row.get("name"));
@@ -162,7 +177,13 @@ public final class RuleBackup {
     }
 
     private static void validateBehavior(JsonObject data) throws Invalid {
-        int type = (int) integer(data.get("type"), 2001, 2012);
+        int type = (int) integer(data.get("type"), 2001, 2013);
+        if (type == 2013) {
+            exact(data, "type channel");
+            String channel = string(data.get("channel"));
+            require("webhook".equals(channel) || "sms".equals(channel));
+            return;
+        }
         String fields;
         switch (type) {
             case 2001: case 2008: fields = "S:name S:timePattern N:count"; break;

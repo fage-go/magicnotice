@@ -9,7 +9,7 @@
     <string name="privacy_text">
         您好，感谢您使用《通知了》！我们更新了《用户协议》与《隐私政策》，特向您说明如下：\n
         1.本软件需要通知读取权限，以便基于通知内容，给您提供相关功能。\n
-        2.我们不会分析或采集您的通知内容，也不允许第三方分析或采集您的通知内容。
+        2.通知内容保留在本机。如果您主动启用消息转发，命中的通知内容会发送至您设置的接口地址或手机号。
     </string>
     <string name="barrage_tip_picture">[图片]</string>
     <string name="barrage_tip_notice">【%s】收到一条通知</string>
@@ -784,4 +784,18 @@
     <string name="home_all_apps">全部应用</string>
     <string name="home_sidebar_open">展开应用列表</string>
     <string name="home_sidebar_close">收起应用列表</string>
+    <string name="forward_title">消息转发</string>
+    <string name="forward_webhook">Webhook</string>
+    <string name="forward_sms">自动短信</string>
+    <string name="forward_url">接口地址</string>
+    <string name="forward_headers">请求头（选填）</string>
+    <string name="forward_header_hint">每行一条，例如 X-Source: Cicada</string>
+    <string name="forward_webhook_tip">以 JSON 推送应用、标题、正文和时间。HTTP 会明文传输，建议使用 HTTPS。</string>
+    <string name="forward_sms_tip">使用默认短信卡自动发送通知标题和正文，运营商可能收费。</string>
+    <string name="forward_phone">收件人手机号</string>
+    <string name="forward_phone_invalid">请输入 7–15 位数字，可在国家区号前加 +。</string>
+    <string name="forward_sms_permission">请先授予短信权限，然后再次点击添加或保存。</string>
+    <string name="forward_url_invalid">请输入有效的 HTTP 或 HTTPS 地址。</string>
+    <string name="forward_header_invalid">每行输入一个不重复的「名称: 值」。JSON 的 Content-Type 由应用设置。</string>
+    <string name="forward_reconfigure">使用前请重新设置接收地址或手机号</string>
 </resources>

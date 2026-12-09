@@ -13,6 +13,7 @@ import com.zhangshuo.magicnotice.ui.model.BehaviorModel;
 import com.zhangshuo.magicnotice.ui.model.behavior.BarrageBehaviorModel;
 import com.zhangshuo.magicnotice.ui.model.behavior.BroadcastBehaviorModel;
 import com.zhangshuo.magicnotice.ui.model.behavior.CopyBehaviorModel;
+import com.zhangshuo.magicnotice.ui.model.behavior.ForwardBehaviorModel;
 import com.zhangshuo.magicnotice.ui.model.behavior.FlashLightBehaviorModel;
 import com.zhangshuo.magicnotice.ui.model.behavior.FloatBallModel;
 import com.zhangshuo.magicnotice.ui.model.behavior.FullScreenBehaviorModel;
@@ -69,6 +70,12 @@ public class BehaviorAdapter extends BaseRAdapter<BehaviorModel> {
                 TextView tvContent = (TextView) viewHolder.$(R.id.item_tv_content);
                 BroadcastBehaviorModel broadcastBehaviorModel = (BroadcastBehaviorModel) behaviorModel;
                 tvContent.setText(broadcastBehaviorModel.getLanguageName());
+                tvContent.setVisibility(View.VISIBLE);
+            } else if (behaviorModel instanceof ForwardBehaviorModel) {
+                ForwardBehaviorModel forwarding = (ForwardBehaviorModel) behaviorModel;
+                TextView tvContent = (TextView) viewHolder.$(R.id.item_tv_content);
+                tvContent.setText(forwarding.isEmpty() ? R.string.forward_reconfigure
+                        : forwarding.isSms() ? R.string.forward_sms : R.string.forward_webhook);
                 tvContent.setVisibility(View.VISIBLE);
             } else if (behaviorModel instanceof OpenBehaviorModel) {
                 TextView tvContent = (TextView) viewHolder.$(R.id.item_tv_content);

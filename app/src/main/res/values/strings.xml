@@ -9,7 +9,7 @@
     <string name="privacy_text">
         Welcome and thank you for using 《Cicada》! Please read the "Privacy Policy"，We would like to inform you as follows：\n
         1.The App requires notification access permission in order to provide you with relevant functions based on notification content.\n
-        2.We will not analyze or collect the content of your notifications, nor will we allow third parties to analyze or collect the content of your notifications.
+        2.Notification content stays on the device unless you enable a forwarding rule. A forwarding rule sends matching content to the address or phone number you configure.
     </string>
     <string name="barrage_tip_picture">[Picture]</string>
     <string name="barrage_tip_notice">【%s】received a notification</string>
@@ -786,4 +786,18 @@
     <string name="home_all_apps">All apps</string>
     <string name="home_sidebar_open">Show app list</string>
     <string name="home_sidebar_close">Hide app list</string>
+    <string name="forward_title">Forward notification</string>
+    <string name="forward_webhook">Webhook</string>
+    <string name="forward_sms">Automatic SMS</string>
+    <string name="forward_url">Endpoint URL</string>
+    <string name="forward_headers">Request headers (optional)</string>
+    <string name="forward_header_hint">One per line, e.g. X-Source: Cicada</string>
+    <string name="forward_webhook_tip">Sends the app, title, message and time as JSON. HTTP sends in plain text; use HTTPS when possible.</string>
+    <string name="forward_sms_tip">Sends the title and message using the default SMS SIM. Carrier charges may apply.</string>
+    <string name="forward_phone">Recipient phone number</string>
+    <string name="forward_phone_invalid">Enter 7–15 digits, with an optional + country code.</string>
+    <string name="forward_sms_permission">Allow SMS permission, then tap Add or Save again.</string>
+    <string name="forward_url_invalid">Enter a valid HTTP or HTTPS URL.</string>
+    <string name="forward_header_invalid">Enter one unique Name: Value per line. The app sets the JSON content type.</string>
+    <string name="forward_reconfigure">Set the destination before use</string>
 </resources>

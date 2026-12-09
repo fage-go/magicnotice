@@ -178,6 +178,9 @@ public class ConfigRuleDialog extends BaseBottomDialog<DialogConfigRuleBinding> 
         //更改
         configRule = item.getConfigRule();
         configRule.onInitData(oldData);
+        getDialog().getWindow().setSoftInputMode(item.getType() == BehaviorModel.BehaviorType.BEHAVIOR_FORWARD
+                ? WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                : WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
         BaseFragment fragment = configRule.getFragment();
         getChildFragmentManager().beginTransaction()
                 .replace(R.id.fl_config_view, fragment)

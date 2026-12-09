@@ -29,3 +29,11 @@ bash ./gradlew :app:assembleZhRelease :app:assembleEnRelease
 本仓库使用[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) 。这是一份非商业使用的源码许可。在它适用的项目中，可按条款为非商业目的使用、修改和分发；
 
 第三方组件保留各自适用的许可和署名，见 [第三方声明](https://github.com/fage-go/magicnotice/blob/main/THIRD_PARTY_NOTICES.md)。
+
+## 消息转发 / Notification forwarding
+
+在「规则 → 添加响应行为 → 消息转发」选择 Webhook 或自动短信。Webhook 以 POST 发送 UTF-8 JSON，字段为 `appName`、`packageName`、`title`、`body` 和 `timestamp`（Unix 毫秒）。可添加自定义请求头，每行一个 `名称: 值`；没有独立的鉴权设置。支持 HTTP 和 HTTPS，不跟随重定向，HTTP 会明文传输。
+
+自动短信需要系统短信权限和默认短信 SIM 卡，发送标题和正文；运营商可能按分段计费。规则预览不真的转发，规则备份不包含接口地址、请求头或手机号；导入后需重新配置接收方。自动过滤常见验证码提示，仍建议把规则限制在需要的应用和通知上。
+
+Choose **Forward notification** when adding a rule action. Webhook POSTs the JSON fields listed above, with optional custom headers. Automatic SMS uses the default SIM and requires SMS permission. Rule previews never send, and exported backups omit forwarding destinations and headers.

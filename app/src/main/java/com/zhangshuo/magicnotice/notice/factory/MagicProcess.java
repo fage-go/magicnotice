@@ -149,7 +149,7 @@ public class MagicProcess {
                         ? () -> rules.canAct(generation) && !rule.isRetain()
                         : null);
                 EventBusUtil.sendEvent(new EventMessage<Integer>(EventCodes.INSERT_NEW_NOTIFICATION, result.getId()));
-                if (ruleCurrent) BehaviorHelper.exec(result, rule.getBehaviorList());
+                if (ruleCurrent) BehaviorHelper.execLive(result, rule.getBehaviorList());
             }
 
             @Override
