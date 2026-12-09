@@ -789,7 +789,10 @@
     <string name="forward_sms">自动短信</string>
     <string name="forward_url">接口地址</string>
     <string name="forward_headers">请求头（选填）</string>
-    <string name="forward_header_hint">每行一条，例如 X-Source: Cicada</string>
+    <string name="forward_channel_label">转发方式</string>
+    <string name="forward_add_header">＋ 添加请求头</string>
+    <string name="forward_remove_header">移除请求头</string>
+    <string name="forward_header_hint">X-Source: Cicada</string>
     <string name="forward_webhook_tip">以 JSON 推送应用、标题、正文和时间。HTTP 会明文传输，建议使用 HTTPS。</string>
     <string name="forward_sms_tip">使用默认短信卡自动发送通知标题和正文，运营商可能收费。</string>
     <string name="forward_phone">收件人手机号</string>

@@ -791,7 +791,10 @@
     <string name="forward_sms">Automatic SMS</string>
     <string name="forward_url">Endpoint URL</string>
     <string name="forward_headers">Request headers (optional)</string>
-    <string name="forward_header_hint">One per line, e.g. X-Source: Cicada</string>
+    <string name="forward_channel_label">Forward via</string>
+    <string name="forward_add_header">+ Add header</string>
+    <string name="forward_remove_header">Remove header</string>
+    <string name="forward_header_hint">X-Source: Cicada</string>
     <string name="forward_webhook_tip">Sends the app, title, message and time as JSON. HTTP sends in plain text; use HTTPS when possible.</string>
     <string name="forward_sms_tip">Sends the title and message using the default SMS SIM. Carrier charges may apply.</string>
     <string name="forward_phone">Recipient phone number</string>

@@ -5,8 +5,17 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical|end"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/forward_channel_label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/forward_channel_label"
+            android:textColor="@color/base_font_title"
+            android:textSize="16sp" />
 
         <androidx.appcompat.widget.AppCompatCheckBox
             android:id="@+id/forward_webhook"
@@ -21,7 +30,7 @@
             android:id="@+id/forward_sms"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
+            android:layout_marginStart="10dp"
             android:minHeight="48dp"
             android:saveEnabled="false"
             android:text="@string/forward_sms"
@@ -33,20 +42,58 @@
             android:text="@string/forward_url" android:textColor="@color/base_font_title" android:textStyle="bold"/>
         <EditText android:id="@+id/forward_url" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="6dp" android:layout_marginBottom="12dp"
-            android:background="@drawable/bg_input_stroke" android:gravity="center_vertical|start"
-            android:paddingHorizontal="8dp" android:textColor="@color/base_font_title"
-            android:textColorHint="@color/base_font_hint_input" android:textStyle="bold"
+            android:background="@drawable/bg_edt_round" android:gravity="center_vertical|start"
+            android:paddingHorizontal="10dp" android:textColor="@color/base_font_title"
+            android:textColorHint="@color/base_font_hint_input"
             android:minHeight="40dp" android:maxLength="2048" android:singleLine="true"
-            android:hint="https://example.com/hook" android:inputType="textUri" android:textSize="14sp"/>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/forward_headers"
-            android:text="@string/forward_headers" android:textColor="@color/base_font_title" android:textStyle="bold"/>
-        <EditText android:id="@+id/forward_headers" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="6dp" android:layout_marginBottom="6dp"
-            android:background="@drawable/bg_input_stroke" android:gravity="top|start"
-            android:paddingHorizontal="8dp" android:paddingVertical="8dp"
-            android:textColor="@color/base_font_title" android:textColorHint="@color/base_font_hint_input"
-            android:textStyle="bold" android:minLines="2" android:maxLines="3" android:maxLength="3072"
-            android:hint="@string/forward_header_hint" android:inputType="textMultiLine|textNoSuggestions" android:textSize="14sp"/>
+            android:hint="https://example.com/hook" android:inputType="textUri" android:textSize="16sp"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/forward_headers"
+                android:textColor="@color/base_font_title"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/forward_add_header"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:paddingHorizontal="8dp"
+                android:text="@string/forward_add_header"
+                android:textColor="@color/base_font_blue"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <ScrollView
+            android:id="@+id/forward_header_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fillViewport="false"
+            android:scrollbars="vertical">
+
+            <LinearLayout
+                android:id="@+id/forward_header_rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
+
+        <TextView
+            android:id="@+id/forward_header_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/forward_header_invalid"
+            android:textColor="@color/base_font_red"
+            android:visibility="gone" />
+
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
             android:text="@string/forward_webhook_tip" android:textColor="@color/base_font_txt_sub"/>
     </LinearLayout>
@@ -56,11 +103,11 @@
             android:text="@string/forward_phone" android:textColor="@color/base_font_title" android:textStyle="bold"/>
         <EditText android:id="@+id/forward_phone" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="6dp" android:layout_marginBottom="12dp"
-            android:background="@drawable/bg_input_stroke" android:gravity="center_vertical|start"
-            android:paddingHorizontal="8dp" android:textColor="@color/base_font_title"
-            android:textColorHint="@color/base_font_hint_input" android:textStyle="bold"
+            android:background="@drawable/bg_edt_round" android:gravity="center_vertical|start"
+            android:paddingHorizontal="10dp" android:textColor="@color/base_font_title"
+            android:textColorHint="@color/base_font_hint_input"
             android:minHeight="40dp" android:maxLength="16" android:singleLine="true" android:hint="@string/forward_phone"
-            android:inputType="phone" android:textSize="14sp"/>
+            android:inputType="phone" android:textSize="16sp"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
             android:text="@string/forward_sms_tip" android:textColor="@color/base_font_txt_sub"/>
     </LinearLayout>
