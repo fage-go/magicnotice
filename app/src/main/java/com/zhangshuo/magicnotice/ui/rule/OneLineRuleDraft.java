@@ -41,17 +41,23 @@ public final class OneLineRuleDraft {
                 }
             }
         } else if (draft.source == OneLineRuleParser.Source.NAMED_APP) {
-            for (ApplicationInfo info : pm.getInstalledApplications(0)) {
-                String label = info.loadLabel(pm).toString().trim();
-                if (!info.enabled) continue;
-                boolean feishuAlias = isFeishu(draft.appLabel) && isFeishu(label);
-                if (label.equalsIgnoreCase(draft.appLabel) || feishuAlias
-                        || info.packageName.equals(draft.appLabel)) {
-                    matches.add(namedApp(pm, info));
-                }
-            }
+            matches.addAll(matchesForLabel(context, draft.appLabel));
         }
         matches.sort(Comparator.comparing(AppSelectedInfo::getPackageName));
+        return matches;
+    }
+
+    static List<AppSelectedInfo> matchesForLabel(Context context, String name) {
+        List<AppSelectedInfo> matches = new ArrayList<>();
+        PackageManager pm = context.getPackageManager();
+        for (ApplicationInfo info : pm.getInstalledApplications(0)) {
+            String label = info.loadLabel(pm).toString().trim();
+            if (!info.enabled) continue;
+            boolean alias = isFeishu(name) && isFeishu(label)
+                    || (name.equalsIgnoreCase("微信")||name.equalsIgnoreCase("WeChat")) && info.packageName.equals("com.tencent.mm");
+            if (label.equalsIgnoreCase(name) || alias || info.packageName.equals(name))
+                matches.add(namedApp(pm,info));
+        }
         return matches;
     }
 

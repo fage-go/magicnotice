@@ -37,4 +37,8 @@
     <string name="one_line_generate">立即生成</string>
     <string name="one_line_use_draft">使用草稿</string>
     <string name="one_line_review_toast">已回填草稿，保存前请检查；新规则默认关闭。</string>
+    <string name="one_line_replaced_inline">已更新条件和动作</string>
+    <string name="one_line_undo">撤销</string>
+    <string name="one_line_direct_example">例如：通知里有取件码就震一下</string>
+    <string name="one_line_all_apps">不限应用</string>
 </resources>

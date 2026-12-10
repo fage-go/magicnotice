@@ -38,4 +38,8 @@
     <string name="one_line_generate">Generate now</string>
     <string name="one_line_use_draft">Use draft</string>
     <string name="one_line_review_toast">Draft filled. Review it before saving; new drafts are saved off.</string>
+    <string name="one_line_replaced_inline">Conditions and actions updated</string>
+    <string name="one_line_undo">Undo</string>
+    <string name="one_line_direct_example">Example: Vibrate once when a notification contains a pickup code</string>
+    <string name="one_line_all_apps">All apps</string>
 </resources>

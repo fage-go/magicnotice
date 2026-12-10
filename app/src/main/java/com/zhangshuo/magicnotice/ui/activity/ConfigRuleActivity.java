@@ -12,12 +12,12 @@ import android.view.Gravity;
 import android.view.View;
 
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.alibaba.android.arouter.facade.annotation.Autowired;
 import com.alibaba.android.arouter.facade.annotation.Route;
+import com.google.android.material.snackbar.Snackbar;
 import com.zhangshuo.common.base.BaseActivity;
 import com.zhangshuo.common.dialog.CommonDialog;
 import com.zhangshuo.common.model.EventMessage;
@@ -69,6 +69,7 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
     private ConditionsAdapter conditionsAdapter;
     private BehaviorAdapter behaviorAdapter;
 
+    private Snackbar generatedRuleUndo;
     private ConfigRuleDialog configRuleDialog;
     private SelectOptionsDialog cleanOptionsDialog;
 
@@ -100,6 +101,7 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
         conditionsAdapter.setOnCallback(new OnCallback() {
             @Override
             public void onAdd() {
+                dismissGeneratedRuleUndo();
                 selectedPosition = -1;
                 showConfigRuleDialog(true, null);
             }
@@ -107,6 +109,7 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
             @Override
             public void onItemClick(int position) {
                 if (position < conditionsAdapter.getItemCount()) {
+                    dismissGeneratedRuleUndo();
                     selectedPosition = position;
                     showConfigRuleDialog(true, conditionsAdapter.getItem(selectedPosition));
                 }
@@ -120,6 +123,7 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
         behaviorAdapter.setOnCallback(new OnCallback() {
             @Override
             public void onAdd() {
+                dismissGeneratedRuleUndo();
                 selectedPosition = -1;
                 showConfigRuleDialog(false, null);
             }
@@ -127,6 +131,7 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
             @Override
             public void onItemClick(int position) {
                 if (position < behaviorAdapter.getItemCount()) {
+                    dismissGeneratedRuleUndo();
                     selectedPosition = position;
                     showConfigRuleDialog(false, behaviorAdapter.getItem(selectedPosition));
                 }
@@ -243,17 +248,47 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
         });
     }
 
-    public void reviewGeneratedRule(ConfigRuleModel draft, String displayApp) {
-        if (conditionsAdapter.getItemCount() > 1 || behaviorAdapter.getItemCount() > 1) {
-            new AlertDialog.Builder(this)
-                    .setMessage(R.string.one_line_replace)
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(R.string.one_line_use_draft, (dialog, which) -> applyGeneratedRule(draft, displayApp))
-                    .show();
-        } else applyGeneratedRule(draft, displayApp);
+    public void fillGeneratedRule(ConfigRuleModel draft, String displayApp) {
+        dismissGeneratedRuleUndo();
+        if (conditionsAdapter.getItemCount() <= 1 && behaviorAdapter.getItemCount() <= 1) {
+            applyGeneratedRule(draft, displayApp);
+            return;
+        }
+        List<ConditionsModel> conditions = new ArrayList<>(conditionsAdapter.getDataList());
+        List<BehaviorModel> actions = new ArrayList<>(behaviorAdapter.getDataList());
+        String previousMarker = configRuleModel == null ? null : configRuleModel.getExtraConfig();
+        String previousTitle = binding.etTitle.getText().toString();
+        boolean retain = binding.switchRetain.isChecked();
+        applyGeneratedRule(draft, displayApp, false);
+        String generatedTitle = binding.etTitle.getText().toString();
+        generatedRuleUndo = Snackbar.make(binding.getRoot(), R.string.one_line_replaced_inline, 8000)
+                .setAnchorView(binding.mbNext)
+                .setAction(R.string.one_line_undo, view -> {
+                    conditionsAdapter.getDataList().clear();
+                    conditionsAdapter.getDataList().addAll(conditions);
+                    behaviorAdapter.getDataList().clear();
+                    behaviorAdapter.getDataList().addAll(actions);
+                    conditionsAdapter.notifyDataSetChanged();
+                    behaviorAdapter.notifyDataSetChanged();
+                    configRuleModel.setExtraConfig(previousMarker);
+                    if (generatedTitle.equals(binding.etTitle.getText().toString())) binding.etTitle.setText(previousTitle);
+                    if (binding.switchRetain.isChecked()) binding.switchRetain.setChecked(retain);
+                });
+        generatedRuleUndo.show();
+    }
+
+    private void dismissGeneratedRuleUndo() {
+        if (generatedRuleUndo != null) {
+            generatedRuleUndo.dismiss();
+            generatedRuleUndo = null;
+        }
     }
 
     private void applyGeneratedRule(ConfigRuleModel draft, String displayApp) {
+        applyGeneratedRule(draft, displayApp, true);
+    }
+
+    private void applyGeneratedRule(ConfigRuleModel draft, String displayApp, boolean showToast) {
         if (configRuleModel == null) configRuleModel = new ConfigRuleModel();
         configRuleModel.setExtraConfig(OneLineRuleDraft.GENERATED_RULE);
         if (TextUtils.isEmpty(binding.etTitle.getText().toString().trim())) {
@@ -269,7 +304,7 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
         behaviorAdapter.notifyDataSetChanged();
         binding.switchRetain.setChecked(true);
         binding.scrollView.smoothScrollTo(0,0);
-        ToastManager.get().showShortToast(getString(R.string.one_line_review_toast));
+        if (showToast) ToastManager.get().showShortToast(getString(R.string.one_line_review_toast));
     }
 
     private void doSave(String ruleName) {
