@@ -14,6 +14,19 @@ public final class HomeCleanupCutoff {
         day.set(Calendar.MINUTE, 0);
         day.set(Calendar.SECOND, 0);
         day.set(Calendar.MILLISECOND, 0);
-        return day.getTimeInMillis() - 1;
+        long start = day.getTimeInMillis();
+        int offsetChange = timeZone.getOffset(start - 12 * 60 * 60 * 1000L) - timeZone.getOffset(start);
+        if (offsetChange > 0) {
+            // A few zones repeat midnight when clocks fall back. Calendar can pick the later one.
+            Calendar earlier = Calendar.getInstance(timeZone);
+            earlier.setTimeInMillis(start - offsetChange);
+            if (earlier.get(Calendar.YEAR) == day.get(Calendar.YEAR)
+                    && earlier.get(Calendar.DAY_OF_YEAR) == day.get(Calendar.DAY_OF_YEAR)
+                    && earlier.get(Calendar.HOUR_OF_DAY) == 0 && earlier.get(Calendar.MINUTE) == 0
+                    && earlier.get(Calendar.SECOND) == 0 && earlier.get(Calendar.MILLISECOND) == 0) {
+                start = earlier.getTimeInMillis();
+            }
+        }
+        return start - 1;
     }
 }

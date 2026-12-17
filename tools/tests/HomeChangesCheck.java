@@ -53,6 +53,7 @@ public class HomeChangesCheck {
         assertDay("America/New_York", LocalDate.of(2026, 3, 8));
         assertDay("America/New_York", LocalDate.of(2026, 11, 1));
         assertDay("America/Santiago", LocalDate.of(2026, 9, 6));
-        System.out.println("PASS: 8 pin-order checks and 5 cutoff checks");
+        assertDay("America/Havana", LocalDate.of(2026, 11, 1));
+        System.out.println("PASS: 8 pin-order checks and 6 cutoff checks");
     }
 }
