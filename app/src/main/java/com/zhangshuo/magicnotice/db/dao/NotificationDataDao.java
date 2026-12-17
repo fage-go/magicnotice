@@ -5,6 +5,7 @@ import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
 
+import com.zhangshuo.magicnotice.db.model.HomeCleanupPreview;
 import com.zhangshuo.magicnotice.db.model.NotificationApp;
 import com.zhangshuo.magicnotice.db.model.NotificationData;
 
@@ -77,6 +78,27 @@ public interface NotificationDataDao {
             " and postTime<=:beforeTime" +
             " and lock=0")
     void deleteByConditions(int pkgSize,List<String> pkgs, int ruIdSize, List<Integer> ruIds, long beforeTime);
+
+    String HOME_CLEANUP_FILTER = " FROM notificationdata WHERE (:pkgSize = 0 OR packageName IN (:pkgs))"
+            + " AND (:ruleSize = 0 OR ruleId IN (:rules)) AND postTime <= :cutoff AND lock = 0";
+
+    @Query("SELECT COUNT(*) AS matchingCount, COALESCE(MAX(id), 0) AS lastMatchingId"
+            + HOME_CLEANUP_FILTER)
+    HomeCleanupPreview previewHomeCleanup(int pkgSize, List<String> pkgs, int ruleSize,
+                                         List<Integer> rules, long cutoff);
+
+    @Query("SELECT *" + HOME_CLEANUP_FILTER + " AND id <= :lastId")
+    List<NotificationData> findHomeCleanupRows(int pkgSize, List<String> pkgs, int ruleSize,
+                                               List<Integer> rules, long cutoff, long lastId);
+
+    @Query("DELETE" + HOME_CLEANUP_FILTER + " AND id <= :lastId")
+    void deleteHomeCleanupRows(int pkgSize, List<String> pkgs, int ruleSize,
+                               List<Integer> rules, long cutoff, long lastId);
+
+    @Query("SELECT iconPath FROM notificationdata WHERE iconPath IN (:paths)"
+            + " UNION SELECT picturePath FROM notificationdata WHERE picturePath IN (:paths)"
+            + " UNION SELECT logoPath FROM notificationdata WHERE logoPath IN (:paths)")
+    List<String> findReferencedHomeCleanupMedia(List<String> paths);
 
     @Query("delete from notificationdata where id=:id")
     void deleteById(int id);

@@ -16,7 +16,9 @@ import com.zhangshuo.common.util.StringUtil;
 import com.zhangshuo.magicnotice.config.LocalDataKeys;
 import com.zhangshuo.magicnotice.db.AppDatabase;
 import com.zhangshuo.magicnotice.db.model.ConfigRuleData;
+import com.zhangshuo.magicnotice.db.dao.NotificationDataDao;
 import com.zhangshuo.magicnotice.db.model.CountInfo;
+import com.zhangshuo.magicnotice.db.model.HomeCleanupPreview;
 import com.zhangshuo.magicnotice.db.model.NotificationData;
 import com.zhangshuo.magicnotice.db.model.NotificationApp;
 import com.zhangshuo.magicnotice.notice.model.NotificationInfo;
@@ -28,11 +30,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Callable;
 
 public class NotificationDataService {
+    // Avoid removing a cached file between notification insertion's cache lookup and row insert.
+    private static final Object NOTIFICATION_MEDIA_LOCK = new Object();
+    private static final int MEDIA_REFERENCE_BATCH_SIZE = 256;
+
 
     public static void findNotificationById(int id, AsyncCallback<NotificationData> callback) {
         AsyncCallUtils.asyncCall(new Callable<NotificationData>() {
@@ -110,18 +118,20 @@ public class NotificationDataService {
                 }
                 //获取appName
                 notificationData.setAppName(AppUtils.getAppName(notificationInfo.getPackageName()));
-                //获取icon
-                String logoPath = cacheImage(() -> FileUtil.saveLogoToCache(notificationData.getPackageName()));
-                String iconPath = cacheImage(() -> FileUtil.saveIconToCache(notificationInfo.getIcon(),
-                        notificationInfo.getIconColor(), notificationData.getPackageName(), notificationData.getKey()));
-                String picturePath = cacheImage(() -> FileUtil.saveBitmapToCache(
-                        notificationInfo.getPictureBitmap(), null, notificationData.getKey()));
-                notificationData.setLogoPath(logoPath);
-                notificationData.setIconPath(iconPath);
-                notificationData.setPicturePath(picturePath);
-                Long id = AppDatabase.getInstance().notificationDataDao()
-                        .insert(notificationData);
-                notificationData.setId(Math.toIntExact(id));
+                synchronized (NOTIFICATION_MEDIA_LOCK) {
+                    //获取icon
+                    String logoPath = cacheImage(() -> FileUtil.saveLogoToCache(notificationData.getPackageName()));
+                    String iconPath = cacheImage(() -> FileUtil.saveIconToCache(notificationInfo.getIcon(),
+                            notificationInfo.getIconColor(), notificationData.getPackageName(), notificationData.getKey()));
+                    String picturePath = cacheImage(() -> FileUtil.saveBitmapToCache(
+                            notificationInfo.getPictureBitmap(), null, notificationData.getKey()));
+                    notificationData.setLogoPath(logoPath);
+                    notificationData.setIconPath(iconPath);
+                    notificationData.setPicturePath(picturePath);
+                    Long id = AppDatabase.getInstance().notificationDataDao()
+                            .insert(notificationData);
+                    notificationData.setId(Math.toIntExact(id));
+                }
                 LogUtils.i("delivery phase=write_done work_ms=" + (SystemClock.elapsedRealtime() - started));
                 return notificationData;
             }
@@ -244,6 +254,44 @@ public class NotificationDataService {
                         .notificationDataDao()
                         .queryAppCount();
                 return new CountInfo(count, appCount);
+            }
+        }, callback);
+    }
+
+    public static void previewHomeCleanup(List<String> packages, List<Integer> rules, long cutoff,
+                                          AsyncCallback<HomeCleanupPreview> callback) {
+        AsyncCallUtils.asyncCall(() -> AppDatabase.getInstance().notificationDataDao()
+                .previewHomeCleanup(packages.size(), packages, rules.size(), rules, cutoff), callback);
+    }
+
+    public static void confirmHomeCleanup(List<String> packages, List<Integer> rules, long cutoff,
+                                         HomeCleanupPreview preview, AsyncCallback<Boolean> callback) {
+        AsyncCallUtils.asyncCall(() -> {
+            synchronized (NOTIFICATION_MEDIA_LOCK) {
+                AppDatabase db = AppDatabase.getInstance();
+                NotificationDataDao dao = db.notificationDataDao();
+                Set<String> unreferenced = db.runInTransaction((Callable<Set<String>>) () -> {
+                    List<NotificationData> rows = dao.findHomeCleanupRows(
+                            packages.size(), packages, rules.size(), rules, cutoff, preview.lastMatchingId);
+                    if (rows.size() != preview.matchingCount) return null;
+                    dao.deleteHomeCleanupRows(packages.size(), packages, rules.size(), rules, cutoff,
+                            preview.lastMatchingId);
+                    Set<String> pending = new HashSet<>();
+                    for (NotificationData row : rows) {
+                        if (!TextUtils.isEmpty(row.getIconPath())) pending.add(row.getIconPath());
+                        if (!TextUtils.isEmpty(row.getPicturePath())) pending.add(row.getPicturePath());
+                    }
+                    List<String> candidates = new ArrayList<>(pending);
+                    for (int i = 0; i < candidates.size(); i += MEDIA_REFERENCE_BATCH_SIZE) {
+                        int end = Math.min(i + MEDIA_REFERENCE_BATCH_SIZE, candidates.size());
+                        pending.removeAll(dao.findReferencedHomeCleanupMedia(candidates.subList(i, end)));
+                    }
+                    return pending;
+                });
+                if (unreferenced == null) return false;
+                // The transaction is committed before touching the filesystem.
+                for (String path : unreferenced) FileUtils.delete(path);
+                return true;
             }
         }, callback);
     }
