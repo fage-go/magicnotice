@@ -803,4 +803,13 @@
     <string name="forward_url_invalid">Enter a valid HTTP or HTTPS URL.</string>
     <string name="forward_header_invalid">Enter one unique Name: Value per line. The app sets the JSON content type.</string>
     <string name="forward_reconfigure">Set the destination before use</string>
+    <string name="home_app_pin_hint">%1$s, long press to pin</string>
+    <string name="home_app_unpin_hint">%1$s, pinned, long press to unpin</string>
+    <string name="home_app_pinned">%1$s pinned</string>
+    <string name="home_app_unpinned">%1$s unpinned</string>
+    <string name="home_cleanup_preview">Apps: %1$s\nRules: %2$s\nBefore %3$s (not including this date)\nTo delete: %4$d. Locked notifications are kept.</string>
+    <string name="home_cleanup_empty">No eligible notifications to clear.</string>
+    <string name="home_cleanup_changed">Notifications changed. Review the count again before clearing.</string>
+    <string name="home_cleanup_error">Could not clear notifications. Try again.</string>
+    <string name="home_cleanup_date_hint">Clear before this date (not including this date)</string>
 </resources>

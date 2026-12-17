@@ -4,6 +4,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -30,12 +31,15 @@ import com.zhangshuo.magicnotice.R;
 import com.zhangshuo.magicnotice.config.EventCodes;
 import com.zhangshuo.magicnotice.databinding.DialogDeleteNoticeBinding;
 import com.zhangshuo.magicnotice.db.model.CountInfo;
+import com.zhangshuo.magicnotice.db.model.HomeCleanupPreview;
 import com.zhangshuo.magicnotice.db.service.NotificationDataService;
+import com.zhangshuo.magicnotice.util.HomeCleanupCutoff;
 import com.zhangshuo.magicnotice.util.TimeUtil;
 
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.TimeZone;
 
 public class DeleteNoticeDialog extends BaseBottomDialog<DialogDeleteNoticeBinding> {
 
@@ -47,13 +51,28 @@ public class DeleteNoticeDialog extends BaseBottomDialog<DialogDeleteNoticeBindi
     private SelectRuleDialog selectRuleDialog;
     private List<Integer> selectRuleIdList = new ArrayList<>();
     private List<String> selectRuleNameList = new ArrayList<>();
+    private static final String ARG_FROM_HOME = "from_home";
+    private static final String ARG_INITIAL_PACKAGE = "initial_package";
     private TimePicker timePicker;
+    private boolean fromHome;
+    private boolean homeCleanupBusy;
+    private boolean appFilterInitialized;
 
-    public DeleteNoticeDialog() {
-        this(null);
+    public static DeleteNoticeDialog forHome(String initialPackageName) {
+        DeleteNoticeDialog dialog = new DeleteNoticeDialog();
+        Bundle args = new Bundle();
+        args.putBoolean(ARG_FROM_HOME, true);
+        args.putString(ARG_INITIAL_PACKAGE, initialPackageName);
+        dialog.setArguments(args);
+        return dialog;
     }
 
-    public DeleteNoticeDialog(String initialPackageName) {
+    private void readArguments() {
+        Bundle args = getArguments();
+        fromHome = args != null && args.getBoolean(ARG_FROM_HOME);
+        if (appFilterInitialized || args == null) return;
+        appFilterInitialized = true;
+        String initialPackageName = args.getString(ARG_INITIAL_PACKAGE);
         if (!TextUtils.isEmpty(initialPackageName)) {
             selectPkgNameList.add(initialPackageName);
             String name = AppUtils.getAppName(initialPackageName);
@@ -74,9 +93,14 @@ public class DeleteNoticeDialog extends BaseBottomDialog<DialogDeleteNoticeBindi
 
     @Override
     public void initView() {
+        readArguments();
         renderAppFilter();
+        if (fromHome) binding.tvFilterTime.setText(R.string.home_cleanup_date_hint);
         binding.tvCancel.setOnClickListener(v -> close());
-        binding.tvConfirm.setOnClickListener(v -> doDelete());
+        binding.tvConfirm.setOnClickListener(v -> {
+            if (fromHome) previewHomeCleanup();
+            else doDelete();
+        });
 
         binding.tvFilterApp.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -138,11 +162,13 @@ public class DeleteNoticeDialog extends BaseBottomDialog<DialogDeleteNoticeBindi
             e.printStackTrace();
         }
         Calendar calendar = Calendar.getInstance();
-        calendar.add(Calendar.DAY_OF_MONTH, 1);
+        if (!fromHome) calendar.add(Calendar.DAY_OF_MONTH, 1);
         endTime = calendar.getTimeInMillis();
-        return new TimePicker.Builder(getContext(), TimePicker.TYPE_DATE, null)
+        TimePicker.Builder builder = new TimePicker.Builder(getContext(), TimePicker.TYPE_DATE, null)
                 .dialog(null)
-                .setRangDate(startTime, endTime)
+                .setRangDate(fromHome ? Math.min(startTime, endTime) : startTime, endTime);
+        if (fromHome) builder.setSelectedDate(endTime);
+        return builder
                 .setInterceptor(new BasePicker.Interceptor() {
                     @Override
                     public void intercept(PickerView pickerView, LinearLayout.LayoutParams params) {
@@ -156,6 +182,72 @@ public class DeleteNoticeDialog extends BaseBottomDialog<DialogDeleteNoticeBindi
                     }
                 })
                 .create();
+    }
+
+    private void previewHomeCleanup() {
+        if (homeCleanupBusy) return;
+        final long picked = timePicker.getSelectedDates().getTime();
+        final long cutoff = HomeCleanupCutoff.beforeLocalDate(picked, TimeZone.getDefault());
+        final List<String> packages = new ArrayList<>(selectPkgNameList);
+        final List<Integer> rules = new ArrayList<>(selectRuleIdList);
+        final String appLabel = packages.isEmpty() ? getString(R.string.search_filter_all_app) :
+                binding.tvFilterApp.getText().toString();
+        final String ruleLabel = rules.isEmpty() ? getString(R.string.search_filter_all_rule) :
+                String.format(getString(R.string.delete_dialog_select_rule), String.valueOf(rules.size()));
+        homeCleanupBusy = true;
+        NotificationDataService.previewHomeCleanup(packages, rules, cutoff, new AsyncCallback<HomeCleanupPreview>() {
+            @Override
+            public void onSuccess(HomeCleanupPreview preview) {
+                homeCleanupBusy = false;
+                if (!binding.getRoot().isAttachedToWindow()) return;
+                if (preview.matchingCount == 0) {
+                    ToastManager.get().noticeShortMessage(getString(R.string.home_cleanup_empty));
+                    return;
+                }
+                String range = getString(R.string.home_cleanup_preview, appLabel, ruleLabel,
+                        TimeUtil.formatYMDTime(picked), preview.matchingCount);
+                CommonDialog.newInstance()
+                        .setTitle(getString(R.string.set_clean_tip_title))
+                        .setContent(range)
+                        .setLeftAction(getString(R.string.set_clean_tip_cancel))
+                        .setContentGravity(Gravity.START)
+                        .setCommonAction(getString(R.string.set_clean_tip_confirm))
+                        .setCommonActionColor(getContext().getColor(R.color.base_color_red))
+                        .setCommonActionListener(dialog -> {
+                            if (homeCleanupBusy) return;
+                            homeCleanupBusy = true;
+                            LoadingFactory.showLoadingDialog(getContext(), getString(R.string.delete_delete_loading), false);
+                            NotificationDataService.confirmHomeCleanup(packages, rules, cutoff, preview,
+                                    new AsyncCallback<Boolean>() {
+                                        @Override
+                                        public void onSuccess(Boolean deleted) {
+                                            homeCleanupBusy = false;
+                                            LoadingFactory.dismissLoadingDialog();
+                                            ToastManager.get().noticeShortMessage(StringUtil.getString(deleted
+                                                    ? R.string.set_clean_tip_done : R.string.home_cleanup_changed));
+                                            if (deleted) {
+                                                EventBusUtil.sendEvent(new EventMessage<>(EventCodes.UPDATE_INDEX_NOTIFICATION));
+                                            }
+                                        }
+
+                                        @Override
+                                        public void onError(Throwable error) {
+                                            homeCleanupBusy = false;
+                                            LoadingFactory.dismissLoadingDialog();
+                                            ToastManager.get().noticeShortMessage(StringUtil.getString(R.string.home_cleanup_error));
+                                        }
+                                    });
+                        }).show(getContext());
+            }
+
+            @Override
+            public void onError(Throwable error) {
+                homeCleanupBusy = false;
+                if (binding.getRoot().isAttachedToWindow()) {
+                    ToastManager.get().noticeShortMessage(StringUtil.getString(R.string.home_cleanup_error));
+                }
+            }
+        });
     }
 
     private void doDelete() {

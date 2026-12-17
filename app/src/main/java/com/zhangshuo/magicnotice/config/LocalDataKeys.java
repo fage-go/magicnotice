@@ -9,6 +9,7 @@ public class LocalDataKeys {
     public static final String BKEY_FIRST_INIT = "bkey_first_init";
 
     public static final String BKEY_SHOW_APP_SIDEBAR = "bkey_show_app_sidebar";
+    public static final String SKEY_HOME_PINNED_APPS = "skey_home_pinned_apps";
 
     public static final String BKEY_INDEX_OPT_TIP = "bkey_index_opt_tip";
 

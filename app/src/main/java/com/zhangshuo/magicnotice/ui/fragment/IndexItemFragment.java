@@ -140,7 +140,8 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
         if (refreshHeader instanceof MRefreshView) {
             ((MRefreshView) refreshHeader).setTips(R.string.refresh_news_pull, R.string.refresh_news, R.string.refresh_news_all);
         }
-        appAdapter = new NotificationAppAdapter(this::selectApp);
+        IndexFragment home = (IndexFragment) requireParentFragment();
+        appAdapter = new NotificationAppAdapter(this::selectApp, home::togglePinnedApp);
         appAdapter.setSelected(selectedPackage);
         binding.appSidebar.rvApps.setLayoutManager(new LinearLayoutManager(getCtx()));
         binding.appSidebar.rvApps.setAdapter(appAdapter);
@@ -196,6 +197,7 @@ public class IndexItemFragment extends BaseFragment<FragmentIndexItemBinding> {
         super.onViewCreated(view, savedInstanceState);
         IndexFragment home = (IndexFragment) requireParentFragment();
         binding.appSidebar.btnGroupSettings.setOnClickListener(v -> home.openGroupSettings());
+        home.getPinnedApps().observe(getViewLifecycleOwner(), appAdapter::setPinnedApps);
         home.getAppSidebarVisible().observe(getViewLifecycleOwner(), visible ->
                 binding.appSidebar.getRoot().setVisibility(Boolean.TRUE.equals(visible) ? View.VISIBLE : View.GONE));
     }

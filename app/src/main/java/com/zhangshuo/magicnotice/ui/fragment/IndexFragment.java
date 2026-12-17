@@ -1,6 +1,7 @@
 package com.zhangshuo.magicnotice.ui.fragment;
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.TextView;
 
@@ -29,6 +30,7 @@ import com.zhangshuo.magicnotice.db.service.NotificationDataService;
 import com.zhangshuo.magicnotice.db.service.TabDataService;
 import com.zhangshuo.magicnotice.ui.activity.SearchActivity;
 import com.zhangshuo.magicnotice.ui.dialog.DeleteNoticeDialog;
+import com.zhangshuo.magicnotice.ui.model.PinnedAppOrder;
 import com.zhangshuo.magicnotice.ui.model.TabInfo;
 
 import java.util.ArrayList;
@@ -39,12 +41,15 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
 
     private List<TabInfo> tabInfoList = new ArrayList<>();
     private final MutableLiveData<Boolean> appSidebarVisible = new MutableLiveData<>();
+    private final MutableLiveData<List<String>> pinnedApps = new MutableLiveData<>();
     private int unreadRequest;
     private boolean needResetTab = false;
     private FragmentStateAdapter adapter;
 
     @Override
     protected void initView() {
+        pinnedApps.setValue(PinnedAppOrder.decode(
+                LocalDataUtil.get().getData(LocalDataKeys.SKEY_HOME_PINNED_APPS, "")));
         binding.emptyAppSidebar.btnGroupSettings.setOnClickListener(v -> openGroupSettings());
         binding.emptyAppSidebar.sidebarAllApps.icon.setImageResource(R.drawable.ic_all_apps);
         binding.emptyAppSidebar.sidebarAllApps.label.setText(R.string.home_all_apps);
@@ -61,7 +66,7 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
         binding.flCleanData.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                new DeleteNoticeDialog(getCurrentAppPackage()).show(getCtx());
+                DeleteNoticeDialog.forHome(getCurrentAppPackage()).show(getCtx());
             }
         });
         binding.flSearch.setOnClickListener(new View.OnClickListener() {
@@ -123,6 +128,18 @@ public class IndexFragment extends BaseFragment<FragmentIndexBinding> {
 
     LiveData<Boolean> getAppSidebarVisible() {
         return appSidebarVisible;
+    }
+
+    LiveData<List<String>> getPinnedApps() {
+        return pinnedApps;
+    }
+
+    void togglePinnedApp(String packageName) {
+        List<String> current = pinnedApps.getValue();
+        if (current == null) return;
+        List<String> next = PinnedAppOrder.toggle(current, packageName);
+        LocalDataUtil.get().saveData(LocalDataKeys.SKEY_HOME_PINNED_APPS, TextUtils.join(",", next));
+        pinnedApps.setValue(next);
     }
 
     private String getCurrentAppPackage() {
