@@ -59,6 +59,26 @@ public final class ConditionalSpeech {
         return new Result(-1, clean(fallback));
     }
 
+    /** Ordinary sentences stay literal. An explicit regex: prefix resolves ambiguous patterns. */
+    public static String inlinePattern(String input) {
+        String value = clean(input);
+        if (value.startsWith("regex:")) return value.substring(6);
+        if (value.length() > 2 && value.charAt(0) == '/' && value.endsWith("/")
+                && value.indexOf('/', 1) == value.length() - 1) {
+            return value.substring(1, value.length() - 1);
+        }
+        // Pick only clear regex forms. Parentheses, braces, dots and + are common in prose.
+        if (SPEECH_REGEX_ESCAPE.matcher(value).find() || SPEECH_REGEX_STRUCTURE.matcher(value).find()) {
+            return value;
+        }
+        return null;
+    }
+
+    private static final Pattern SPEECH_REGEX_ESCAPE = Pattern.compile(
+            "\\\\[dDsSwWbB][+*?{)]|\\(\\?[iUsm:-]|\\\\[dDsSwW][+*?]?$");
+    private static final Pattern SPEECH_REGEX_STRUCTURE = Pattern.compile(
+            "\\[(?:[0-9a-zA-Z]-[0-9a-zA-Z]|\\^[^\\]\\r\\n]+)\\][+*?{)]?|\\(\\.([+*])\\)|^\\^.+\\$$");
+
     public static boolean validExtraction(String pattern, String template) {
         if (clean(pattern).isEmpty() || pattern.length() > MAX_PATTERN) return false;
         try {

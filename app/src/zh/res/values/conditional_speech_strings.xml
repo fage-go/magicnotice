@@ -50,4 +50,5 @@
     <string name="speech_active_regex">正则</string>
     <string name="speech_active_conditions">%1$d 条条件</string>
     <string name="speech_template_hint">提取结果（可用 {1}）</string>
+    <string name="speech_inline_text_too_long">播报文案最多 240 个字符。</string>
 </resources>

@@ -38,8 +38,9 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
     private boolean updating;
     private boolean advanced;
     private boolean matchTitle;
-    private String plain = "";
-    private String template = "";
+    private String restoredInput = "";
+    private String restoredPattern;
+    private String restoredTemplate = "";
     private String blankMode = ConditionalSpeech.FULL;
 
     @Override protected void initView() {
@@ -53,14 +54,6 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
             advanced = !advanced;
             showAdvanced();
         });
-        binding.speechRegexOn.setOnCheckedChangeListener((v, checked) -> {
-            if (updating) return;
-            updating = true;
-            binding.speechEditorContent.setText(checked ? template : plain);
-            updating = false;
-            showAdvanced();
-            updateBodyHint();
-        });
         binding.speechRegexSource.setOnClickListener(v -> {
             matchTitle = !matchTitle;
             showAdvanced();
@@ -72,12 +65,9 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
         });
         watch(binding.speechEditorContent, () -> {
             if (updating) return;
-            String text = binding.speechEditorContent.getText().toString();
-            if (binding.speechRegexOn.isChecked()) template = text;
-            else plain = text;
             clearError();
+            showAdvanced();
         });
-        watch(binding.speechRegexPattern, this::clearError);
 
         binding.crVolume.setOnClickListener(v -> {
             binding.crVolume.setSelect(true);
@@ -121,16 +111,16 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
         String mode = draft.getSpeechMode();
         boolean regex = ConditionalSpeech.REGEX.equals(mode);
         blankMode = ConditionalSpeech.LEGACY.equals(mode) ? ConditionalSpeech.LEGACY
-                : (ConditionalSpeech.SILENT.equals(mode) || regex) ? ConditionalSpeech.SILENT : ConditionalSpeech.FULL;
-        plain = ConditionalSpeech.TEXT.equals(mode) ? draft.getSpeechText() : "";
-        template = regex ? draft.getSpeechText() : "";
+                : ConditionalSpeech.SILENT.equals(mode) ? ConditionalSpeech.SILENT : ConditionalSpeech.FULL;
+        restoredPattern = regex ? draft.getSpeechPattern() : null;
+        restoredTemplate = regex ? draft.getSpeechText() : "";
+        restoredInput = regex ? "regex:" + restoredPattern
+                : ConditionalSpeech.TEXT.equals(mode) ? draft.getSpeechText() : "";
         matchTitle = draft.isSpeechPatternTitle();
         binding.cbPlayAuto.setChecked(draft.isAutoPlay());
         binding.etTxtPrefix.setText(draft.getPrefix());
         binding.etTxtSuffix.setText(draft.getSuffix());
-        binding.speechRegexOn.setChecked(regex);
-        binding.speechRegexPattern.setText(draft.getSpeechPattern());
-        binding.speechEditorContent.setText(regex ? template : plain);
+        binding.speechEditorContent.setText(restoredInput);
         updating = false;
         showAudioSettings();
         updateBodyHint();
@@ -152,28 +142,24 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
     }
 
     private void updateBodyHint() {
-        binding.speechEditorContent.setHint(binding.speechRegexOn.isChecked() ? R.string.speech_template_hint
-                : ConditionalSpeech.LEGACY.equals(blankMode) ? R.string.speech_editor_legacy
+        binding.speechEditorContent.setHint(ConditionalSpeech.LEGACY.equals(blankMode) ? R.string.speech_editor_legacy
                 : ConditionalSpeech.SILENT.equals(blankMode) ? R.string.speech_editor_silent : R.string.speech_editor_full);
     }
 
     private void showAdvanced() {
-        boolean regex = binding.speechRegexOn.isChecked();
+        boolean regex = inlinePattern(editorText()) != null;
         binding.speechAdvancedPanel.setVisibility(advanced ? View.VISIBLE : View.GONE);
         binding.speechAdvancedToggle.setSelected(advanced);
         int count = draft.getSpeechRules().size();
-        String summary = regex ? getString(R.string.speech_active_regex) : "";
-        if (count > 0) {
-            if (!summary.isEmpty()) summary += " · ";
-            summary += getString(R.string.speech_active_conditions, count);
+        binding.speechAdvancedToggle.setText(advanced ? R.string.speech_advanced_open : R.string.speech_advanced_closed);
+        if (!advanced && count > 0) {
+            binding.speechAdvancedToggle.setContentDescription(getString(R.string.speech_advanced_active,
+                    getString(R.string.speech_active_conditions, count)));
+        } else {
+            binding.speechAdvancedToggle.setContentDescription(null);
         }
-        binding.speechAdvancedToggle.setText(advanced ? getString(R.string.speech_advanced_open)
-                : summary.isEmpty() ? getString(R.string.speech_advanced_closed)
-                : getString(R.string.speech_advanced_active, summary));
         binding.speechRegexSource.setVisibility(regex ? View.VISIBLE : View.GONE);
         binding.speechRegexSource.setText(matchTitle ? R.string.speech_regex_title : R.string.speech_regex_body);
-        binding.speechRegexPattern.setVisibility(regex ? View.VISIBLE : View.GONE);
-        binding.speechRegexMiss.setVisibility(regex ? View.VISIBLE : View.GONE);
         binding.speechAdd.setEnabled(count < 64);
     }
 
@@ -229,22 +215,40 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
     }
 
     private void clearError() {
-        if (binding != null) binding.speechValidation.setVisibility(View.GONE);
+        if (binding != null) {
+            binding.speechEditorContent.setError(null);
+            binding.speechValidation.setVisibility(View.GONE);
+        }
+    }
+
+    private String editorText() {
+        return binding.speechEditorContent.getText().toString();
+    }
+
+    private String inlinePattern(String text) {
+        if (text.equals(restoredInput)) return restoredPattern;
+        return ConditionalSpeech.inlinePattern(text);
+    }
+
+    private String extractionTemplate(String pattern) {
+        return pattern != null && pattern.equals(restoredPattern) ? restoredTemplate : "";
     }
 
     private void applyDraft() {
-        boolean regex = binding.speechRegexOn.isChecked();
-        draft.setSpeechMode(regex ? ConditionalSpeech.REGEX
-                : ConditionalSpeech.clean(plain).isEmpty() ? blankMode : ConditionalSpeech.TEXT);
-        draft.setSpeechText(regex ? template : plain);
-        draft.setSpeechPattern(binding.speechRegexPattern.getText().toString());
-        draft.setSpeechPatternTitle(matchTitle);
+        String text = editorText();
+        String pattern = inlinePattern(text);
+        draft.setSpeechMode(pattern != null ? ConditionalSpeech.REGEX
+                : ConditionalSpeech.clean(text).isEmpty() ? blankMode : ConditionalSpeech.TEXT);
+        draft.setSpeechText(pattern != null ? extractionTemplate(pattern) : text);
+        draft.setSpeechPattern(pattern);
+        draft.setSpeechPatternTitle(pattern != null && matchTitle);
         draft.setAutoPlay(binding.cbPlayAuto.isChecked());
         draft.setPrefix(binding.etTxtPrefix.getText().toString());
         draft.setSuffix(binding.etTxtSuffix.getText().toString());
     }
 
     private void preview() {
+        if (!checkInlinePattern()) return;
         applyDraft();
         String speech = draft.renderSpeech(getString(R.string.app_name), getString(R.string.speech_example_subject),
                 getString(R.string.speech_example_text));
@@ -273,10 +277,7 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
     }
 
     @Override public Object onResultData() {
-        if (binding.speechRegexOn.isChecked()
-                && !ConditionalSpeech.validExtraction(binding.speechRegexPattern.getText().toString(), template)) {
-            return error(R.string.speech_regex_invalid, binding.speechRegexPattern);
-        }
+        if (!checkInlinePattern()) return null;
         for (int i = 0; i < rowViews.size(); i++) {
             ConditionalSpeech.Rule rule = draft.getSpeechRules().get(i);
             if (rule.getKeyword().isEmpty() || rule.getPhrase().isEmpty()) {
@@ -288,8 +289,21 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
         return draft;
     }
 
+    private boolean checkInlinePattern() {
+        String text = editorText();
+        String pattern = inlinePattern(text);
+        if (pattern == null) {
+            if (ConditionalSpeech.clean(text).length() <= 240) return true;
+            error(R.string.speech_inline_text_too_long, binding.speechEditorContent);
+            return false;
+        }
+        if (ConditionalSpeech.validExtraction(pattern, extractionTemplate(pattern))) return true;
+        error(R.string.speech_regex_invalid, binding.speechEditorContent);
+        return false;
+    }
+
     private Object error(int message, EditText field) {
-        advanced = true;
+        if (field != binding.speechEditorContent) advanced = true;
         showAdvanced();
         binding.speechValidation.setText(message);
         binding.speechValidation.setVisibility(View.VISIBLE);

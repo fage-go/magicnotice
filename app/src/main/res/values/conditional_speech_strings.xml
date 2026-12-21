@@ -50,4 +50,5 @@
     <string name="speech_active_regex">Regex</string>
     <string name="speech_active_conditions">%1$d conditions</string>
     <string name="speech_template_hint">Spoken template (use {1})</string>
+    <string name="speech_inline_text_too_long">Enter no more than 240 characters for speech text.</string>
 </resources>

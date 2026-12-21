@@ -22,6 +22,20 @@ public final class InlineSpeechCheck {
         legacy("{\"conditionalSpeech\":true,\"prefix\":\"Ignored\",\"speechRules\":["
                 + "{\"keyword\":\"Private\",\"phrase\":\"Cancelled\"}]}", "Cancelled");
         legacy("{\"conditionalSpeech\":true,\"speechFallback\":\"Fallback\",\"prefix\":\"Ignored\"}", "Fallback");
+        for (String literal : new String[]{"", "请查收（重要）", "A+B", "价格 [VIP] {1}",
+                "https://example.com/", "/tmp/notice/"}) {
+            if (ConditionalSpeech.inlinePattern(literal) != null) throw new AssertionError("literal misclassified: " + literal);
+        }
+        expect("(\\d+)", ConditionalSpeech.inlinePattern("(\\d+)"));
+        expect("金额[：:]\\s*(\\d+)", ConditionalSpeech.inlinePattern("金额[：:]\\s*(\\d+)"));
+        expect("[0-9]+", ConditionalSpeech.inlinePattern("[0-9]+"));
+        expect("(?i)abc", ConditionalSpeech.inlinePattern("(?i)abc"));
+        expect("金额", ConditionalSpeech.inlinePattern("/金额/"));
+        expect("地址/(.+)", ConditionalSpeech.inlinePattern("regex:地址/(.+)"));
+        expect("", ConditionalSpeech.inlinePattern("regex:"));
+        if (ConditionalSpeech.validExtraction(ConditionalSpeech.inlinePattern("(\\d+"), ""))
+            throw new AssertionError("malformed inline expression accepted");
+        expect("286", ConditionalSpeech.extract(ConditionalSpeech.inlinePattern("金额[：:]\\s*(\\d+)"), "", "金额：286 元"));
         BroadcastBehaviorModel fresh = BroadcastBehaviorModel.getDefault();
         fresh.initComposerDraft(false);
         expect("Title，Body", fresh.renderSpeech("App", "Title", "Body"));

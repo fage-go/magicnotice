@@ -13,10 +13,10 @@
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
         <TextView android:id="@+id/row_source" android:layout_width="wrap_content" android:layout_height="48dp" android:gravity="center" android:paddingHorizontal="8dp" android:textColor="@color/base_font_blue" android:textSize="14sp" android:background="?attr/selectableItemBackground"/>
-        <EditText android:id="@+id/row_keyword" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:paddingHorizontal="9dp" android:background="@drawable/speech_input_bg" android:hint="@string/speech_keyword" android:inputType="textNoSuggestions" android:maxLength="120" android:singleLine="true" android:textSize="14sp"/>
+        <EditText android:id="@+id/row_keyword" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:paddingHorizontal="9dp" android:background="@drawable/bg_forward_input" android:hint="@string/speech_keyword" android:inputType="textNoSuggestions" android:maxLength="120" android:singleLine="true" android:textSize="14sp"/>
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="8dp" android:text="@string/speech_say" android:textColor="@color/base_font_title" android:textStyle="bold" android:textSize="14sp"/>
-        <EditText android:id="@+id/row_phrase" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:paddingHorizontal="9dp" android:background="@drawable/speech_input_bg" android:hint="@string/speech_phrase" android:inputType="textCapSentences" android:maxLength="240" android:singleLine="true" android:textSize="14sp"/>
+        <EditText android:id="@+id/row_phrase" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:paddingHorizontal="9dp" android:background="@drawable/bg_forward_input" android:hint="@string/speech_phrase" android:inputType="textCapSentences" android:maxLength="240" android:singleLine="true" android:textSize="14sp"/>
     </LinearLayout>
 </LinearLayout>

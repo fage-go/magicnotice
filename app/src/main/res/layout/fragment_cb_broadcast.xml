@@ -24,62 +24,54 @@
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/speech_composer"
             android:textStyle="bold" android:textColor="@color/base_font_title" android:textSize="16sp"/>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:gravity="center_vertical">
             <TextView android:layout_width="88dp" android:layout_height="wrap_content"
                 android:labelFor="@+id/et_txt_prefix" android:text="@string/broadcast_ui_prefix" android:textColor="@color/base_font_title" android:textSize="14sp"/>
             <EditText android:id="@id/et_txt_prefix" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
-                android:background="@drawable/speech_input_bg" android:paddingHorizontal="10dp" android:gravity="center_vertical"
-                android:hint="@string/speech_optional" android:inputType="textCapSentences" android:maxLength="16" android:singleLine="true" android:textSize="14sp"/>
+                android:background="@drawable/bg_forward_input" android:paddingHorizontal="10dp" android:gravity="center_vertical|start"
+                android:textColor="@color/base_font_title" android:textColorHint="@color/base_font_txt_sub"
+                android:hint="@string/speech_optional" android:inputType="textCapSentences" android:maxLength="16" android:singleLine="true" android:textSize="16sp"/>
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:gravity="center_vertical">
             <TextView android:layout_width="88dp" android:layout_height="wrap_content"
                 android:labelFor="@+id/speech_editor_content" android:text="@string/broadcast_ui_show_what" android:textColor="@color/base_font_title" android:textSize="14sp"/>
             <EditText android:id="@id/speech_editor_content" android:layout_width="0dp" android:layout_weight="1"
                 android:layout_height="wrap_content" android:minHeight="48dp" android:maxLines="3"
-                android:background="@drawable/speech_input_bg" android:padding="10dp" android:gravity="center_vertical"
-                android:hint="@string/speech_editor_full" android:inputType="textCapSentences|textMultiLine"
-                android:maxLength="240" android:textSize="14sp"/>
+                android:background="@drawable/bg_forward_input" android:padding="10dp" android:gravity="center_vertical|start"
+                android:textColor="@color/base_font_title" android:textColorHint="@color/base_font_txt_sub"
+                android:hint="@string/speech_editor_full" android:inputType="textMultiLine|textNoSuggestions"
+                android:maxLength="262" android:textSize="16sp"/>
+            <TextView android:id="@+id/speech_advanced_toggle" android:layout_width="wrap_content" android:layout_height="48dp"
+                android:minWidth="48dp" android:layout_marginStart="6dp" android:gravity="center"
+                android:paddingHorizontal="5dp" android:background="?attr/selectableItemBackground" android:text="@string/speech_advanced_closed"
+                android:textColor="@color/base_font_blue" android:textSize="14sp" android:singleLine="true"/>
         </LinearLayout>
+        <TextView android:id="@+id/speech_validation" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginStart="88dp" android:paddingVertical="4dp" android:textColor="@color/base_font_red" android:visibility="gone"/>
 
-        <TextView android:id="@+id/speech_advanced_toggle" android:layout_width="match_parent" android:layout_height="48dp"
-            android:layout_marginStart="88dp" android:gravity="center_vertical" android:paddingStart="2dp"
-            android:background="?attr/selectableItemBackground" android:text="@string/speech_advanced_closed"
-            android:textColor="@color/base_font_blue" android:textSize="14sp"/>
         <LinearLayout android:id="@+id/speech_advanced_panel" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginStart="36dp" android:orientation="vertical" android:visibility="gone">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
-                android:background="@drawable/speech_input_bg" android:paddingHorizontal="8dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-                    <CheckBox android:id="@+id/speech_regex_on" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
-                        android:text="@string/speech_regex" android:textColor="@color/base_font_title" android:textSize="14sp" android:theme="@style/CheckBoxTheme"/>
-                    <TextView android:id="@+id/speech_regex_source" android:layout_width="wrap_content" android:layout_height="48dp"
-                        android:gravity="center" android:paddingHorizontal="7dp" android:background="?attr/selectableItemBackground"
-                        android:textColor="@color/base_font_blue" android:textSize="14sp"/>
-                </LinearLayout>
-                <EditText android:id="@+id/speech_regex_pattern" android:layout_width="match_parent" android:layout_height="48dp"
-                    android:paddingHorizontal="10dp" android:background="@drawable/base_bg_common_dialog"
-                    android:hint="@string/speech_regex_pattern" android:fontFamily="monospace" android:inputType="textNoSuggestions"
-                    android:maxLength="256" android:singleLine="true" android:textSize="13sp" android:visibility="gone"/>
-                <TextView android:id="@+id/speech_regex_miss" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:paddingVertical="8dp" android:paddingHorizontal="4dp" android:text="@string/speech_regex_miss"
-                    android:textColor="@color/base_font_txt" android:textSize="12sp" android:visibility="gone"/>
-            </LinearLayout>
+            <TextView android:id="@+id/speech_regex_source" android:layout_width="wrap_content" android:layout_height="48dp"
+                android:gravity="center" android:paddingHorizontal="7dp" android:background="?attr/selectableItemBackground"
+                android:textColor="@color/base_font_blue" android:textSize="14sp" android:visibility="gone"/>
             <LinearLayout android:id="@+id/speech_rows" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:orientation="vertical"/>
             <TextView android:id="@+id/speech_add" android:layout_width="match_parent" android:layout_height="48dp"
                 android:gravity="center_vertical" android:paddingHorizontal="6dp" android:text="@string/speech_add_condition"
                 android:textColor="@color/base_font_blue" android:textSize="14sp" android:background="?attr/selectableItemBackground"/>
-            <TextView android:id="@+id/speech_validation" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:paddingVertical="4dp" android:textColor="@color/base_font_red" android:visibility="gone"/>
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:gravity="center_vertical">
             <TextView android:layout_width="88dp" android:layout_height="wrap_content"
                 android:labelFor="@+id/et_txt_suffix" android:text="@string/broadcast_ui_suffix" android:textColor="@color/base_font_title" android:textSize="14sp"/>
             <EditText android:id="@id/et_txt_suffix" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
-                android:background="@drawable/speech_input_bg" android:paddingHorizontal="10dp" android:gravity="center_vertical"
-                android:hint="@string/speech_optional" android:inputType="textCapSentences" android:maxLength="16" android:singleLine="true" android:textSize="14sp"/>
+                android:background="@drawable/bg_forward_input" android:paddingHorizontal="10dp" android:gravity="center_vertical|start"
+                android:textColor="@color/base_font_title" android:textColorHint="@color/base_font_txt_sub"
+                android:hint="@string/speech_optional" android:inputType="textCapSentences" android:maxLength="16" android:singleLine="true" android:textSize="16sp"/>
         </LinearLayout>
     </LinearLayout>
 
