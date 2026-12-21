@@ -16,3 +16,5 @@
 | [Gradle Wrapper](https://github.com/gradle/gradle) | Gradle 7.2 Wrapper 脚本和 JAR | [Apache-2.0](licenses/Apache-2.0.txt) |
 
 Gradle 下载的其他依赖不等同于此仓库内的源码；其许可条款以各依赖的发行内容为准。
+
+- RE2/J 1.8: [Google RE2/J](https://github.com/google/re2j), [BSD 3-Clause](https://github.com/google/re2j/blob/master/LICENSE). Used for local speech text extraction.

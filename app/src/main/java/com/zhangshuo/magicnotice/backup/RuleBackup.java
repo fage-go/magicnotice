@@ -141,6 +141,7 @@ public final class RuleBackup {
                 clean.addProperty("channel", raw.has("channel") && "sms".equals(string(raw.get("channel"))) ? "sms" : "webhook");
                 result.add(clean);
             } else if (raw.get("type").getAsInt() == 2003
+                    && !raw.has("speechMode")
                     && (!raw.has("conditionalSpeech") || !bool(raw.get("conditionalSpeech")))) {
                 // Leave old-mode exports readable on older versions. Conditional drafts are not active.
                 JsonObject legacy = raw.deepCopy();
@@ -196,7 +197,7 @@ public final class RuleBackup {
         switch (type) {
             case 2001: case 2008: fields = "S:name S:timePattern N:count"; break;
             case 2002: fields = "S:ringtoneTitle S:ringtoneUri N:count"; break;
-            case 2003: fields = "B:notice S:languageName F:speed F:voice N:volume N:contentType S:prefix S:suffix B:autoPlay B:conditionalSpeech D:speechRules S:speechFallback"; break;
+            case 2003: fields = "B:notice S:languageName F:speed F:voice N:volume N:contentType S:prefix S:suffix B:autoPlay B:conditionalSpeech D:speechRules S:speechFallback S:speechMode S:speechText S:speechPattern B:speechPatternTitle"; break;
             case 2004: fields = "N:contentType N:txtSizeSP C:txtColorHex F:fontAlpha N:bgRadius C:bgColorHex F:bgAlpha N:enterEffectType N:stayEffectTime N:exitEffectType N:clickType N:doubleClickType"; break;
             case 2005: fields = "B:autoOpen"; break;
             case 2006: fields = "S:name S:regular"; break;
@@ -205,7 +206,7 @@ public final class RuleBackup {
             default: fields = "";
         }
         payload(data, "type", fields);
-        if (type == 2003 && data.has("conditionalSpeech") && bool(data.get("conditionalSpeech"))) {
+        if (type == 2003 && !data.has("speechMode") && data.has("conditionalSpeech") && bool(data.get("conditionalSpeech"))) {
             require(array(data.get("speechRules"), MAX_ITEMS).size() > 0);
         }
     }
@@ -289,8 +290,13 @@ public final class RuleBackup {
     }
 
     private static void validateStringField(String key, String text) throws Invalid {
-        if ("speechFallback".equals(key)) {
+        if ("speechFallback".equals(key) || "speechText".equals(key)) {
             require(text.length() <= 240);
+        } else if ("speechPattern".equals(key)) {
+            require(text.length() <= 256);
+        } else if ("speechMode".equals(key)) {
+            require("full".equals(text) || "text".equals(text) || "regex".equals(text)
+                    || "silent".equals(text) || "legacy".equals(text));
         } else if ("timePattern".equals(key) && !text.isEmpty()) {
             require(text.matches("[0-9]{1,5}(;[0-9]{1,5}){0,31}"));
         } else if ("colorArray".equals(key) && !text.isEmpty()) {

@@ -24,6 +24,63 @@ public class BroadcastBehaviorModel extends BehaviorModel {
     private Boolean conditionalSpeech;
     private List<ConditionalSpeech.Rule> speechRules;
     private String speechFallback;
+    // Absent in both published 1.8.5 and the first private conditional build.
+    private String speechMode;
+    private String speechText;
+    private String speechPattern;
+    private Boolean speechPatternTitle;
+
+    public String getSpeechMode() { return speechMode; }
+    public void setSpeechMode(String value) { speechMode = value; }
+    public String getSpeechText() { return ConditionalSpeech.clean(speechText); }
+    public void setSpeechText(String value) { speechText = ConditionalSpeech.clean(value); }
+    public String getSpeechPattern() { return speechPattern == null ? "" : speechPattern; }
+    public void setSpeechPattern(String value) { speechPattern = value; }
+    public boolean isSpeechPatternTitle() { return Boolean.TRUE.equals(speechPatternTitle); }
+    public void setSpeechPatternTitle(boolean value) { speechPatternTitle = value; }
+
+    public void initComposerDraft(boolean existing) {
+        if (speechMode != null) return;
+        if (!existing) {
+            speechMode = ConditionalSpeech.FULL;
+        } else if (isConditionalSpeech()) {
+            // Before the composer, the conditional mode ignored the legacy affixes.
+            prefix = null;
+            suffix = null;
+            speechText = getSpeechFallback();
+            speechMode = speechText.isEmpty() ? ConditionalSpeech.SILENT : ConditionalSpeech.TEXT;
+        } else {
+            speechMode = ConditionalSpeech.LEGACY;
+        }
+    }
+
+    public String renderSpeech(String app, String title, String body) {
+        if (speechMode == null) {
+            return isConditionalSpeech() ? resolveSpeech(title, body).text
+                    : ConditionalSpeech.legacy(contentType, prefix, suffix, app, title, body);
+        }
+
+        ConditionalSpeech.Result matched = ConditionalSpeech.render(speechRules, "", title, body);
+        if (matched.matchedIndex >= 0) return ConditionalSpeech.join("，", prefix, matched.text, suffix);
+        String message;
+        switch (speechMode) {
+            case ConditionalSpeech.LEGACY:
+                return ConditionalSpeech.legacy(contentType, prefix, suffix, app, title, body);
+            case ConditionalSpeech.FULL:
+                message = ConditionalSpeech.join("，", title, body);
+                break;
+            case ConditionalSpeech.TEXT:
+                message = getSpeechText();
+                break;
+            case ConditionalSpeech.REGEX:
+                message = ConditionalSpeech.extract(getSpeechPattern(), getSpeechText(),
+                        isSpeechPatternTitle() ? title : body);
+                break;
+            default:
+                return "";
+        }
+        return message.isEmpty() ? "" : ConditionalSpeech.join("，", prefix, message, suffix);
+    }
 
     public boolean isConditionalSpeech() { return Boolean.TRUE.equals(conditionalSpeech); }
     public void setConditionalSpeech(boolean enabled) { conditionalSpeech = enabled ? Boolean.TRUE : null; }

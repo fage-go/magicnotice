@@ -27,4 +27,27 @@
     <string name="speech_busy">Playback is busy. Try again shortly.</string>
     <string name="speech_audio_more">Speech settings · rate, volume, pitch</string>
     <string name="speech_audio_less">Audio settings (tap to close)</string>
+    <string name="speech_composer">Speech text</string>
+    <string name="speech_optional">Optional</string>
+    <string name="speech_editor_full">Notification title and body</string>
+    <string name="speech_editor_legacy">Keep previously selected fields</string>
+    <string name="speech_editor_silent">Silent until a condition matches</string>
+    <string name="speech_advanced_closed">Advanced ▾</string>
+    <string name="speech_advanced_open">Advanced ▴</string>
+    <string name="speech_advanced_active">Advanced · %1$s ▾</string>
+    <string name="speech_regex">Regex extraction</string>
+    <string name="speech_regex_title">Title ▾</string>
+    <string name="speech_regex_body">Body ▾</string>
+    <string name="speech_regex_pattern">Regular expression</string>
+    <string name="speech_regex_miss">No extraction · Do not speak</string>
+    <string name="speech_add_condition">＋ Add condition</string>
+    <string name="speech_regex_invalid">Use a supported regex and existing capture groups.</string>
+    <string name="speech_preview_label">Listen</string>
+    <string name="speech_preview_empty">Nothing to read for this sample</string>
+    <string name="speech_engine_label">Speech engine</string>
+    <string name="speech_example_subject">Reimbursement approval</string>
+    <string name="speech_example_text">Wang applied for 286 USD in reimbursement.</string>
+    <string name="speech_active_regex">Regex</string>
+    <string name="speech_active_conditions">%1$d conditions</string>
+    <string name="speech_template_hint">Spoken template (use {1})</string>
 </resources>

@@ -27,4 +27,27 @@
     <string name="speech_busy">正在播报，请稍后试听</string>
     <string name="speech_audio_more">播报设置 · 语速、音量、音调</string>
     <string name="speech_audio_less">播报设置（点此收起）</string>
+    <string name="speech_composer">播报文案</string>
+    <string name="speech_optional">选填</string>
+    <string name="speech_editor_full">通知全文</string>
+    <string name="speech_editor_legacy">沿用原选字段</string>
+    <string name="speech_editor_silent">没有命中时不播</string>
+    <string name="speech_advanced_closed">高级 ▾</string>
+    <string name="speech_advanced_open">高级 ▴</string>
+    <string name="speech_advanced_active">高级 · %1$s ▾</string>
+    <string name="speech_regex">正则提取</string>
+    <string name="speech_regex_title">标题 ▾</string>
+    <string name="speech_regex_body">正文 ▾</string>
+    <string name="speech_regex_pattern">输入正则</string>
+    <string name="speech_regex_miss">未提取到 · 不播报</string>
+    <string name="speech_add_condition">＋ 添加条件</string>
+    <string name="speech_regex_invalid">请检查正则和播报文案引用的分组。</string>
+    <string name="speech_preview_label">试听</string>
+    <string name="speech_preview_empty">这条示例没有可播报的内容</string>
+    <string name="speech_engine_label">播报引擎</string>
+    <string name="speech_example_subject">差旅报销审批</string>
+    <string name="speech_example_text">王倩提交了 286 元报销，请今天 18:00 前处理。</string>
+    <string name="speech_active_regex">正则</string>
+    <string name="speech_active_conditions">%1$d 条条件</string>
+    <string name="speech_template_hint">提取结果（可用 {1}）</string>
 </resources>

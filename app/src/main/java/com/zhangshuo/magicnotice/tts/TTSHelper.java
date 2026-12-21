@@ -37,7 +37,7 @@ public class TTSHelper {
 
     public synchronized void addTTSInfo(NotificationData notificationData, BroadcastBehaviorModel model) {
         TTSInfo ttsInfo = new TTSInfo(notificationData, model);
-        if (model.isConditionalSpeech() && ttsInfo.getSpeech().isEmpty()) return;
+        if ((model.getSpeechMode() != null || model.isConditionalSpeech()) && ttsInfo.getSpeech().isEmpty()) return;
         ttsInfoList.add(ttsInfo);
         LogUtils.i("TTS addTTS " + ttsInfoList.size());
         initTextToSpeech(null);

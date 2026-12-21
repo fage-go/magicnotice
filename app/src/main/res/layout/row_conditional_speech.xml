@@ -4,7 +4,6 @@
     android:layout_marginBottom="10dp" android:orientation="vertical" android:padding="10dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
         <TextView android:id="@+id/row_number" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textStyle="bold" android:textColor="@color/base_font_title" android:textSize="14sp"/>
-        <TextView android:id="@+id/row_match" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="6dp" android:text="@string/speech_example_match" android:textColor="@color/base_font_blue" android:textSize="12sp" android:visibility="gone"/>
         <TextView android:id="@+id/row_options" android:layout_width="48dp" android:layout_height="44dp" android:text="⋮" android:gravity="center" android:textSize="22sp" android:textColor="@color/base_font_txt" android:background="?attr/selectableItemBackground" android:contentDescription="@string/speech_row_options"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/row_tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:visibility="gone">

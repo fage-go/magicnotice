@@ -107,6 +107,7 @@ android {
 }
 
 dependencies {
+    implementation "com.google.re2j:re2j:1.8"
     implementation 'com.haibin:calendarview:3.7.1'
 
     annotationProcessor rootProject.ext.dependencies['Arouter-Compiler']

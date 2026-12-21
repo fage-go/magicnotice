@@ -4,7 +4,6 @@ import androidx.annotation.Keep;
 
 import com.zhangshuo.magicnotice.db.model.NotificationData;
 import com.zhangshuo.magicnotice.ui.model.behavior.BroadcastBehaviorModel;
-import com.zhangshuo.magicnotice.ui.model.behavior.ConditionalSpeech;
 
 @Keep
 public class TTSInfo {
@@ -36,11 +35,7 @@ public class TTSInfo {
     }
 
     public String getSpeech() {
-        if (behaviorModel.isConditionalSpeech()) {
-            return behaviorModel.resolveSpeech(notificationData.getTitle(), notificationData.getContent()).text;
-        }
-        return ConditionalSpeech.legacy(behaviorModel.getContentType(), behaviorModel.getPrefix(),
-                behaviorModel.getSuffix(), notificationData.getAppName(), notificationData.getTitle(),
+        return behaviorModel.renderSpeech(notificationData.getAppName(), notificationData.getTitle(),
                 notificationData.getContent());
     }
 }

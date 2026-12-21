@@ -50,6 +50,17 @@ public final class RuleBackupCheck {
         reject(speechJson.replace("\"matchTitle\":false", "\"matchTitle\":\"false\""), RuleBackup.Failure.INVALID);
         reject(speechJson.replace("\"keyword\":\"待审批\"", "\"keyword\":\"\""), RuleBackup.Failure.INVALID);
 
+        RuleBackup.Rule composer = new RuleBackup.Rule("inline", "[]",
+                "[{\"type\":2003,\"speechMode\":\"regex\",\"speechText\":\"金额 {1} 元\","
+                        + "\"speechPattern\":\"[0-9]+\",\"speechPatternTitle\":false,"
+                        + "\"speechRules\":[{\"matchTitle\":false,\"keyword\":\"取消\",\"phrase\":\"已取消\"}]}]",
+                true, true, false, true, "", "0");
+        byte[] composerBytes = RuleBackup.encode(Arrays.asList(composer));
+        if (!Arrays.equals(composerBytes, RuleBackup.encode(RuleBackup.read(new ByteArrayInputStream(composerBytes)))))
+            throw new AssertionError("inline composer backup roundtrip changed");
+        reject(new String(composerBytes, StandardCharsets.UTF_8).replace("\"regex\"", "\"unknown\""),
+                RuleBackup.Failure.INVALID);
+
         Fixture one = new Fixture(1, true, false);
         Fixture two = new Fixture(2, false, false);
         Fixture three = new Fixture(3, true, false);

@@ -3,333 +3,91 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent" android:layout_height="wrap_content" android:clipToPadding="false">
+    android:layout_width="match_parent" android:layout_height="wrap_content">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="vertical" android:focusableInTouchMode="true">    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/ll_preview"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/base_bg_default"
-        android:gravity="center"
-        android:padding="20dp">
+    android:orientation="vertical" android:focusableInTouchMode="true">
 
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/base_bg_common_dialog"
-            android:paddingHorizontal="15dp"
-            android:paddingVertical="10dp"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <ImageView
-                android:id="@+id/iv_notice_title"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:background="@mipmap/ic_launcher"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-
-            <com.zhangshuo.magicnotice.ui.view.ClickAndCopyTextView
-                android:id="@+id/tv_notice_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="8dp"
-                android:paddingRight="40dp"
-                android:text="@string/broadcast_notice_title"
-                android:textColor="@color/base_font_title"
-                android:textColorHighlight="#40AEB1BF"
-                android:textIsSelectable="true"
-                android:textSize="15sp"
-                app:layout_constraintLeft_toRightOf="@+id/iv_notice_title"
-                app:layout_constraintTop_toTopOf="@+id/iv_notice_title" />
-
-
-            <com.zhangshuo.magicnotice.ui.view.ClickAndCopyTextView
-                android:id="@+id/tv_notice_content"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:lineSpacingExtra="2dp"
-                android:text="@string/broadcast_notice_content"
-                android:textColor="@color/base_font_txt"
-                android:textColorHighlight="#40AEB1BF"
-                android:textIsSelectable="true"
-                android:textSize="14sp"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/tv_notice_title" />
-            <LinearLayout
-                android:id="@+id/ll_spoken_preview" android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:gravity="center_vertical"
-                app:layout_constraintTop_toBottomOf="@id/tv_notice_content"
-                app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-                <TextView android:id="@+id/tv_spoken_preview" android:layout_width="0dp"
-                    android:layout_weight="1" android:layout_height="wrap_content" android:maxLines="3"
-                    android:ellipsize="end" android:textSize="14sp" android:textColor="@color/base_font_title"/>
-                <TextView android:id="@+id/tv_status" android:layout_width="wrap_content"
-                    android:layout_height="48dp" android:paddingHorizontal="7dp" android:gravity="center"
-                    android:text="@string/speech_listen" android:textColor="@color/base_font_blue"
-                    android:background="?attr/selectableItemBackground" android:textSize="14sp"/>
-            </LinearLayout>
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginHorizontal="15dp"
-        android:background="@color/base_white" />
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/tv_play_notice"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="15dp"
-            android:paddingVertical="10dp"
-            android:text="@string/broadcast_ui_notice"
-            android:textColor="@color/base_font_txt"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <androidx.appcompat.widget.AppCompatCheckBox
-            android:id="@+id/cb_play_notice"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginRight="20dp"
-            android:text="@string/barrage_ui_opt_cb"
-            android:theme="@style/CheckBoxTheme"
-            app:layout_constraintBottom_toBottomOf="@+id/tv_play_notice"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/tv_play_notice" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp">
-
-        <TextView
-            android:id="@+id/tv_play_auto"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="15dp"
-            android:paddingVertical="10dp"
-            android:text="@string/broadcast_ui_auto"
-            android:textColor="@color/base_font_txt"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <androidx.appcompat.widget.AppCompatCheckBox
-            android:id="@+id/cb_play_auto"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginRight="20dp"
-            android:text="@string/barrage_ui_opt_cb"
-            android:theme="@style/CheckBoxTheme"
-            app:layout_constraintBottom_toBottomOf="@+id/tv_play_auto"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/tv_play_auto" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginHorizontal="15dp" android:layout_marginTop="8dp"
-        android:text="@string/broadcast_ui_show_what" android:textStyle="bold" android:textSize="16sp" android:textColor="@color/base_font_title"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginHorizontal="15dp" android:layout_marginVertical="8dp"
-        android:background="@drawable/speech_input_bg" android:padding="2dp">
-        <TextView android:id="@+id/speech_mode_fields" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="48dp" android:gravity="center" android:textSize="14sp" android:text="@string/speech_mode_fields"/>
-        <TextView android:id="@+id/speech_mode_conditions" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="48dp" android:gravity="center" android:textSize="14sp" android:text="@string/speech_mode_conditions"/>
+        android:paddingHorizontal="15dp" android:gravity="center_vertical">
+        <CheckBox android:id="@+id/cb_play_auto" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="48dp" android:text="@string/broadcast_ui_auto"
+            android:textColor="@color/base_font_title" android:textSize="15sp" android:theme="@style/CheckBoxTheme"/>
+        <ImageButton android:id="@+id/speech_preview" android:layout_width="48dp" android:layout_height="48dp"
+            android:contentDescription="@string/speech_preview_label" android:padding="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_speech_preview" android:tint="@color/base_font_blue"/>
     </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="8dp" android:background="@color/base_bg_default"/>
 
-    <LinearLayout android:id="@+id/speech_conditions_section" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginHorizontal="15dp" android:orientation="vertical" android:visibility="gone">
-        <LinearLayout android:id="@+id/speech_rows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
-        <TextView android:id="@+id/speech_add" android:layout_width="match_parent" android:layout_height="48dp"
-            android:gravity="center_vertical" android:paddingHorizontal="8dp" android:text="@string/speech_add"
-            android:textColor="@color/base_font_blue" android:textSize="15sp" android:background="?attr/selectableItemBackground"/>
-        <TextView android:id="@+id/speech_validation" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:paddingVertical="4dp" android:textColor="@color/base_font_red" android:visibility="gone"/>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="4dp"
-            android:text="@string/speech_match_order" android:textSize="13sp" android:textColor="@color/base_font_txt"/>
-        <TextView android:id="@+id/speech_fallback_toggle" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical"
-            android:textSize="14sp" android:textColor="@color/base_font_title" android:background="?attr/selectableItemBackground"/>
-        <EditText android:id="@+id/speech_fallback" android:layout_width="match_parent" android:layout_height="48dp"
-            android:paddingHorizontal="10dp" android:background="@drawable/speech_input_bg" android:hint="@string/speech_fallback_hint"
-            android:inputType="textCapSentences" android:maxLength="240" android:singleLine="true" android:textSize="14sp" android:visibility="gone"/>
-    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="15dp" android:paddingTop="10dp" android:paddingBottom="10dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/speech_composer"
+            android:textStyle="bold" android:textColor="@color/base_font_title" android:textSize="16sp"/>
 
-    <LinearLayout android:id="@+id/speech_fields_section" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:layout_marginTop="5dp"
-        app:layout_constraintTop_toBottomOf="@+id/rv_tag">
-
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:paddingHorizontal="15dp"
-            android:paddingVertical="10dp"
-            android:text="@string/broadcast_ui_prefix"
-            android:textColor="@color/base_font_txt"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:layout_constraintLeft_toLeftOf="parent" />
-
-        <EditText
-            android:id="@+id/et_txt_prefix"
-            android:layout_width="200dp"
-            android:layout_height="40dp"
-            android:layout_marginRight="15dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_input_stroke"
-            android:gravity="center_vertical|right"
-            android:hint="@string/broadcast_ui_input"
-            android:maxLength="16"
-            android:paddingHorizontal="8dp"
-            android:singleLine="true"
-            android:textColor="@color/base_font_title"
-            android:textColorHint="@color/base_font_hint_input"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical">
-
-        <TextView
-            android:id="@+id/tv_broad_content"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="15dp"
-            android:paddingVertical="15dp"
-            android:text="@string/broadcast_ui_show_what"
-            android:textColor="@color/base_font_txt"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
-            android:gravity="center_vertical|right"
-            android:orientation="horizontal"
-            app:layout_constraintBottom_toBottomOf="@id/barrage_tv_content_type"
-            app:layout_constraintLeft_toRightOf="@+id/barrage_tv_content_type"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/barrage_tv_content_type">
-
-            <androidx.appcompat.widget.AppCompatCheckBox
-                android:id="@+id/cb_content_app"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/broadcast_ui_app"
-                android:theme="@style/CheckBoxTheme"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <androidx.appcompat.widget.AppCompatCheckBox
-                android:id="@+id/cb_content_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="10dp"
-                android:text="@string/broadcast_ui_title"
-                android:theme="@style/CheckBoxTheme"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <androidx.appcompat.widget.AppCompatCheckBox
-                android:id="@+id/cb_content_detail"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="10dp"
-                android:text="@string/broadcast_ui_txt"
-                android:theme="@style/CheckBoxTheme"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_vertical">
+            <TextView android:layout_width="88dp" android:layout_height="wrap_content"
+                android:labelFor="@+id/et_txt_prefix" android:text="@string/broadcast_ui_prefix" android:textColor="@color/base_font_title" android:textSize="14sp"/>
+            <EditText android:id="@id/et_txt_prefix" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
+                android:background="@drawable/speech_input_bg" android:paddingHorizontal="10dp" android:gravity="center_vertical"
+                android:hint="@string/speech_optional" android:inputType="textCapSentences" android:maxLength="16" android:singleLine="true" android:textSize="14sp"/>
         </LinearLayout>
 
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical">
+            <TextView android:layout_width="88dp" android:layout_height="wrap_content"
+                android:labelFor="@+id/speech_editor_content" android:text="@string/broadcast_ui_show_what" android:textColor="@color/base_font_title" android:textSize="14sp"/>
+            <EditText android:id="@id/speech_editor_content" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:minHeight="48dp" android:maxLines="3"
+                android:background="@drawable/speech_input_bg" android:padding="10dp" android:gravity="center_vertical"
+                android:hint="@string/speech_editor_full" android:inputType="textCapSentences|textMultiLine"
+                android:maxLength="240" android:textSize="14sp"/>
+        </LinearLayout>
+
+        <TextView android:id="@+id/speech_advanced_toggle" android:layout_width="match_parent" android:layout_height="48dp"
+            android:layout_marginStart="88dp" android:gravity="center_vertical" android:paddingStart="2dp"
+            android:background="?attr/selectableItemBackground" android:text="@string/speech_advanced_closed"
+            android:textColor="@color/base_font_blue" android:textSize="14sp"/>
+        <LinearLayout android:id="@+id/speech_advanced_panel" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginStart="36dp" android:orientation="vertical" android:visibility="gone">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+                android:background="@drawable/speech_input_bg" android:paddingHorizontal="8dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <CheckBox android:id="@+id/speech_regex_on" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
+                        android:text="@string/speech_regex" android:textColor="@color/base_font_title" android:textSize="14sp" android:theme="@style/CheckBoxTheme"/>
+                    <TextView android:id="@+id/speech_regex_source" android:layout_width="wrap_content" android:layout_height="48dp"
+                        android:gravity="center" android:paddingHorizontal="7dp" android:background="?attr/selectableItemBackground"
+                        android:textColor="@color/base_font_blue" android:textSize="14sp"/>
+                </LinearLayout>
+                <EditText android:id="@+id/speech_regex_pattern" android:layout_width="match_parent" android:layout_height="48dp"
+                    android:paddingHorizontal="10dp" android:background="@drawable/base_bg_common_dialog"
+                    android:hint="@string/speech_regex_pattern" android:fontFamily="monospace" android:inputType="textNoSuggestions"
+                    android:maxLength="256" android:singleLine="true" android:textSize="13sp" android:visibility="gone"/>
+                <TextView android:id="@+id/speech_regex_miss" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:paddingVertical="8dp" android:paddingHorizontal="4dp" android:text="@string/speech_regex_miss"
+                    android:textColor="@color/base_font_txt" android:textSize="12sp" android:visibility="gone"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/speech_rows" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:orientation="vertical"/>
+            <TextView android:id="@+id/speech_add" android:layout_width="match_parent" android:layout_height="48dp"
+                android:gravity="center_vertical" android:paddingHorizontal="6dp" android:text="@string/speech_add_condition"
+                android:textColor="@color/base_font_blue" android:textSize="14sp" android:background="?attr/selectableItemBackground"/>
+            <TextView android:id="@+id/speech_validation" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:paddingVertical="4dp" android:textColor="@color/base_font_red" android:visibility="gone"/>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView android:layout_width="88dp" android:layout_height="wrap_content"
+                android:labelFor="@+id/et_txt_suffix" android:text="@string/broadcast_ui_suffix" android:textColor="@color/base_font_title" android:textSize="14sp"/>
+            <EditText android:id="@id/et_txt_suffix" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
+                android:background="@drawable/speech_input_bg" android:paddingHorizontal="10dp" android:gravity="center_vertical"
+                android:hint="@string/speech_optional" android:inputType="textCapSentences" android:maxLength="16" android:singleLine="true" android:textSize="14sp"/>
+        </LinearLayout>
     </LinearLayout>
 
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        app:layout_constraintTop_toBottomOf="@+id/rv_tag">
-
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:paddingHorizontal="15dp"
-            android:paddingVertical="10dp"
-            android:text="@string/broadcast_ui_suffix"
-            android:textColor="@color/base_font_txt"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:layout_constraintLeft_toLeftOf="parent" />
-
-        <EditText
-            android:id="@+id/et_txt_suffix"
-            android:layout_width="200dp"
-            android:layout_height="40dp"
-            android:layout_marginRight="15dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_input_stroke"
-            android:gravity="center_vertical|right"
-            android:hint="@string/broadcast_ui_input"
-            android:maxLength="16"
-            android:paddingHorizontal="8dp"
-            android:singleLine="true"
-            android:textColor="@color/base_font_title"
-            android:textColorHint="@color/base_font_hint_input"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    </LinearLayout>
-    <TextView android:id="@+id/speech_audio_toggle" android:layout_width="match_parent" android:layout_height="48dp"
-        android:layout_marginHorizontal="15dp" android:gravity="center_vertical"
-        android:text="@string/speech_audio_more" android:textColor="@color/base_font_txt"
-        android:textSize="14sp" android:background="?attr/selectableItemBackground" android:visibility="gone"/>
-    <LinearLayout android:id="@+id/speech_audio_section" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <View android:layout_width="match_parent" android:layout_height="8dp" android:background="@color/base_bg_default"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="15dp" android:layout_marginTop="12dp" android:text="@string/broadcast_ui_engine"
+        android:textColor="@color/base_font_title" android:textSize="16sp" android:textStyle="bold"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -343,7 +101,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="@string/broadcast_ui_engine"
+            android:text="@string/speech_engine_label"
             android:textColor="@color/base_font_txt"
             android:textSize="16sp"
             android:textStyle="bold"

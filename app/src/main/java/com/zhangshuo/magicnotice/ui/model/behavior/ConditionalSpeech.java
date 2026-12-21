@@ -1,10 +1,23 @@
 package com.zhangshuo.magicnotice.ui.model.behavior;
 
+import com.google.re2j.Matcher;
+import com.google.re2j.Pattern;
+import com.google.re2j.PatternSyntaxException;
+
 import java.util.List;
 import java.util.Locale;
 
 /** Pure text selection shared by the editor preview and delivery. */
 public final class ConditionalSpeech {
+    public static final String FULL = "full";
+    public static final String TEXT = "text";
+    public static final String REGEX = "regex";
+    public static final String SILENT = "silent";
+    public static final String LEGACY = "legacy";
+    private static final int MAX_PATTERN = 256;
+    private static final int MAX_SOURCE = 16_384;
+    private static final Pattern SLOT = Pattern.compile("\\{([0-9]{1,2})\\}");
+
     private ConditionalSpeech() {}
 
     public static final class Rule {
@@ -44,6 +57,56 @@ public final class ConditionalSpeech {
             }
         }
         return new Result(-1, clean(fallback));
+    }
+
+    public static boolean validExtraction(String pattern, String template) {
+        if (clean(pattern).isEmpty() || pattern.length() > MAX_PATTERN) return false;
+        try {
+            int groups = Pattern.compile(pattern).matcher("").groupCount();
+            Matcher slots = SLOT.matcher(clean(template));
+            while (slots.find()) if (Integer.parseInt(slots.group(1)) > groups) return false;
+            return true;
+        } catch (PatternSyntaxException error) {
+            return false;
+        }
+    }
+
+    public static String extract(String pattern, String template, String source) {
+        if (pattern == null || pattern.isEmpty() || pattern.length() > MAX_PATTERN
+                || source == null || source.isEmpty() || source.length() > MAX_SOURCE) return "";
+        try {
+            Matcher found = Pattern.compile(pattern).matcher(source);
+            if (!found.find() || clean(found.group(0)).isEmpty()) return "";
+            String format = clean(template);
+            if (format.isEmpty()) {
+                return clean(found.group(found.groupCount() > 0 ? 1 : 0));
+            }
+            Matcher slots = SLOT.matcher(format);
+            StringBuilder result = new StringBuilder();
+            int cursor = 0;
+            while (slots.find()) {
+                int n = Integer.parseInt(slots.group(1));
+                if (n > found.groupCount()) return "";
+                String piece = clean(found.group(n));
+                if (piece.isEmpty()) return "";
+                result.append(format, cursor, slots.start()).append(piece);
+                cursor = slots.end();
+            }
+            return clean(result.append(format.substring(cursor)).toString());
+        } catch (PatternSyntaxException error) {
+            return "";
+        }
+    }
+
+    public static String join(String delimiter, String... parts) {
+        StringBuilder result = new StringBuilder();
+        for (String part : parts) {
+            String text = clean(part);
+            if (text.isEmpty()) continue;
+            if (result.length() != 0) result.append(delimiter);
+            result.append(text);
+        }
+        return result.toString();
     }
 
     public static String legacy(int fields, String prefix, String suffix, String app, String title, String body) {
