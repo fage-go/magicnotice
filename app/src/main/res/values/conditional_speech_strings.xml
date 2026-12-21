@@ -51,4 +51,8 @@
     <string name="speech_active_conditions">%1$d conditions</string>
     <string name="speech_template_hint">Spoken template (use {1})</string>
     <string name="speech_inline_text_too_long">Enter no more than 240 characters for speech text.</string>
+    <string name="speech_tab_normal">Basic</string>
+    <string name="speech_tab_advanced">Advanced</string>
+    <string name="speech_content_body">Body</string>
+    <string name="speech_unmatched">If no match</string>
 </resources>

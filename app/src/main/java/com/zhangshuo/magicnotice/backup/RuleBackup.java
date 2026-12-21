@@ -197,7 +197,7 @@ public final class RuleBackup {
         switch (type) {
             case 2001: case 2008: fields = "S:name S:timePattern N:count"; break;
             case 2002: fields = "S:ringtoneTitle S:ringtoneUri N:count"; break;
-            case 2003: fields = "B:notice S:languageName F:speed F:voice N:volume N:contentType S:prefix S:suffix B:autoPlay B:conditionalSpeech D:speechRules S:speechFallback S:speechMode S:speechText S:speechPattern B:speechPatternTitle"; break;
+            case 2003: fields = "B:notice S:languageName F:speed F:voice N:volume N:contentType S:prefix S:suffix B:autoPlay B:conditionalSpeech D:speechRules S:speechFallback S:speechMode S:speechText S:speechPattern B:speechPatternTitle B:speechAdvancedEnabled"; break;
             case 2004: fields = "N:contentType N:txtSizeSP C:txtColorHex F:fontAlpha N:bgRadius C:bgColorHex F:bgAlpha N:enterEffectType N:stayEffectTime N:exitEffectType N:clickType N:doubleClickType"; break;
             case 2005: fields = "B:autoOpen"; break;
             case 2006: fields = "S:name S:regular"; break;

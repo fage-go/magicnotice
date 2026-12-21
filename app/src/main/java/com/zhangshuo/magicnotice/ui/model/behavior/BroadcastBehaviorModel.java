@@ -29,6 +29,27 @@ public class BroadcastBehaviorModel extends BehaviorModel {
     private String speechText;
     private String speechPattern;
     private Boolean speechPatternTitle;
+    // null indicates an older rule whose behavior must be preserved until edited.
+    private Boolean speechAdvancedEnabled;
+
+    public boolean opensAdvancedSpeech() {
+        if (speechAdvancedEnabled != null) return speechAdvancedEnabled;
+        return isConditionalSpeech() || (speechRules != null && !speechRules.isEmpty())
+                || ConditionalSpeech.TEXT.equals(speechMode) || ConditionalSpeech.REGEX.equals(speechMode)
+                || ConditionalSpeech.SILENT.equals(speechMode);
+    }
+
+    public int getSpeechFields() {
+        if (speechAdvancedEnabled == null && !ConditionalSpeech.LEGACY.equals(speechMode)) {
+            return CONTENT_TYPE_TITLE | CONTENT_TYPE_TXT;
+        }
+        return contentType & 7;
+    }
+
+    public void setSpeechTab(boolean advanced, int fields) {
+        speechAdvancedEnabled = advanced;
+        contentType = fields & 7;
+    }
 
     public String getSpeechMode() { return speechMode; }
     public void setSpeechMode(String value) { speechMode = value; }
@@ -43,6 +64,7 @@ public class BroadcastBehaviorModel extends BehaviorModel {
         if (speechMode != null) return;
         if (!existing) {
             speechMode = ConditionalSpeech.FULL;
+            speechAdvancedEnabled = false;
         } else if (isConditionalSpeech()) {
             // Before the composer, the conditional mode ignored the legacy affixes.
             prefix = null;
@@ -58,6 +80,19 @@ public class BroadcastBehaviorModel extends BehaviorModel {
         if (speechMode == null) {
             return isConditionalSpeech() ? resolveSpeech(title, body).text
                     : ConditionalSpeech.legacy(contentType, prefix, suffix, app, title, body);
+        }
+
+        if (Boolean.FALSE.equals(speechAdvancedEnabled)) {
+            int fields = getSpeechFields();
+            String selected = ConditionalSpeech.join("，",
+                    (fields & CONTENT_TYPE_APP) != 0 ? app : null,
+                    (fields & CONTENT_TYPE_TITLE) != 0 ? title : null,
+                    (fields & CONTENT_TYPE_TXT) != 0 ? body : null);
+            if (ConditionalSpeech.LEGACY.equals(speechMode)) {
+                return ConditionalSpeech.legacy(contentType, prefix, suffix, app, title, body);
+            }
+            if (fields == 0) return "";
+            return selected.isEmpty() ? "" : ConditionalSpeech.join("，", prefix, selected, suffix);
         }
 
         ConditionalSpeech.Result matched = ConditionalSpeech.render(speechRules, "", title, body);

@@ -50,8 +50,10 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
         });
         binding.speechPreview.setOnClickListener(v -> preview());
         binding.tvEngineValue.setOnClickListener(v -> startActivity(new Intent("com.android.settings.TTS_SETTINGS")));
-        binding.speechAdvancedToggle.setOnClickListener(v -> {
-            advanced = !advanced;
+        binding.speechModeTabs.setOnCheckedChangeListener((group, checkedId) -> {
+            if (updating) return;
+            advanced = checkedId == R.id.speech_tab_advanced;
+            clearError();
             showAdvanced();
         });
         binding.speechRegexSource.setOnClickListener(v -> {
@@ -117,6 +119,12 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
         restoredInput = regex ? "regex:" + restoredPattern
                 : ConditionalSpeech.TEXT.equals(mode) ? draft.getSpeechText() : "";
         matchTitle = draft.isSpeechPatternTitle();
+        advanced = draft.opensAdvancedSpeech();
+        binding.speechModeTabs.check(advanced ? R.id.speech_tab_advanced : R.id.speech_tab_normal);
+        int fields = draft.getSpeechFields();
+        binding.speechFieldApp.setChecked((fields & BroadcastBehaviorModel.CONTENT_TYPE_APP) != 0);
+        binding.speechFieldTitle.setChecked((fields & BroadcastBehaviorModel.CONTENT_TYPE_TITLE) != 0);
+        binding.speechFieldBody.setChecked((fields & BroadcastBehaviorModel.CONTENT_TYPE_TXT) != 0);
         binding.cbPlayAuto.setChecked(draft.isAutoPlay());
         binding.etTxtPrefix.setText(draft.getPrefix());
         binding.etTxtSuffix.setText(draft.getSuffix());
@@ -148,16 +156,9 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
 
     private void showAdvanced() {
         boolean regex = inlinePattern(editorText()) != null;
+        binding.speechNormalPanel.setVisibility(advanced ? View.GONE : View.VISIBLE);
         binding.speechAdvancedPanel.setVisibility(advanced ? View.VISIBLE : View.GONE);
-        binding.speechAdvancedToggle.setSelected(advanced);
         int count = draft.getSpeechRules().size();
-        binding.speechAdvancedToggle.setText(advanced ? R.string.speech_advanced_open : R.string.speech_advanced_closed);
-        if (!advanced && count > 0) {
-            binding.speechAdvancedToggle.setContentDescription(getString(R.string.speech_advanced_active,
-                    getString(R.string.speech_active_conditions, count)));
-        } else {
-            binding.speechAdvancedToggle.setContentDescription(null);
-        }
         binding.speechRegexSource.setVisibility(regex ? View.VISIBLE : View.GONE);
         binding.speechRegexSource.setText(matchTitle ? R.string.speech_regex_title : R.string.speech_regex_body);
         binding.speechAdd.setEnabled(count < 64);
@@ -178,7 +179,7 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
             outline.setCornerRadius(UIUtil.dp2Px(10));
             outline.setStroke(UIUtil.dp2Px(1), ContextCompat.getColor(requireContext(), R.color.base_bg_default));
             row.getRoot().setBackground(outline);
-            row.rowNumber.setText(getString(R.string.speech_row_index, i + 1));
+            row.rowNumber.setText(String.valueOf(i + 1));
             row.rowKeyword.setText(rule.getKeyword());
             row.rowPhrase.setText(rule.getPhrase());
             sourceLabel(row, rule);
@@ -188,9 +189,9 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
             });
             watch(row.rowKeyword, () -> { rule.setKeyword(row.rowKeyword.getText().toString()); clearError(); });
             watch(row.rowPhrase, () -> { rule.setPhrase(row.rowPhrase.getText().toString()); clearError(); });
-            row.rowOptions.setContentDescription(getString(R.string.speech_row_options) + " " + (i + 1));
-            row.rowOptions.setOnClickListener(v -> row.rowTools.setVisibility(
-                    row.rowTools.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+            row.rowUp.setContentDescription(getString(R.string.speech_up) + " " + (i + 1));
+            row.rowDown.setContentDescription(getString(R.string.speech_down) + " " + (i + 1));
+            row.rowDelete.setContentDescription(getString(R.string.speech_remove) + " " + (i + 1));
             row.rowUp.setEnabled(i > 0);
             row.rowDown.setEnabled(i < rules.size() - 1);
             row.rowUp.setOnClickListener(v -> { Collections.swap(rules, ix, ix - 1); renderRows(); });
@@ -237,6 +238,10 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
     private void applyDraft() {
         String text = editorText();
         String pattern = inlinePattern(text);
+        int fields = (binding.speechFieldApp.isChecked() ? BroadcastBehaviorModel.CONTENT_TYPE_APP : 0)
+                | (binding.speechFieldTitle.isChecked() ? BroadcastBehaviorModel.CONTENT_TYPE_TITLE : 0)
+                | (binding.speechFieldBody.isChecked() ? BroadcastBehaviorModel.CONTENT_TYPE_TXT : 0);
+        draft.setSpeechTab(advanced, fields);
         draft.setSpeechMode(pattern != null ? ConditionalSpeech.REGEX
                 : ConditionalSpeech.clean(text).isEmpty() ? blankMode : ConditionalSpeech.TEXT);
         draft.setSpeechText(pattern != null ? extractionTemplate(pattern) : text);
@@ -248,7 +253,7 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
     }
 
     private void preview() {
-        if (!checkInlinePattern()) return;
+        if (advanced && !checkInlinePattern()) return;
         applyDraft();
         String speech = draft.renderSpeech(getString(R.string.app_name), getString(R.string.speech_example_subject),
                 getString(R.string.speech_example_text));
@@ -303,7 +308,7 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
     }
 
     private Object error(int message, EditText field) {
-        if (field != binding.speechEditorContent) advanced = true;
+        if (!advanced) binding.speechModeTabs.check(R.id.speech_tab_advanced);
         showAdvanced();
         binding.speechValidation.setText(message);
         binding.speechValidation.setVisibility(View.VISIBLE);

@@ -51,7 +51,7 @@ public final class RuleBackupCheck {
         reject(speechJson.replace("\"keyword\":\"待审批\"", "\"keyword\":\"\""), RuleBackup.Failure.INVALID);
 
         RuleBackup.Rule composer = new RuleBackup.Rule("inline", "[]",
-                "[{\"type\":2003,\"speechMode\":\"regex\",\"speechText\":\"金额 {1} 元\","
+                "[{\"type\":2003,\"speechAdvancedEnabled\":true,\"speechMode\":\"regex\",\"speechText\":\"金额 {1} 元\","
                         + "\"speechPattern\":\"[0-9]+\",\"speechPatternTitle\":false,"
                         + "\"speechRules\":[{\"matchTitle\":false,\"keyword\":\"取消\",\"phrase\":\"已取消\"}]}]",
                 true, true, false, true, "", "0");
