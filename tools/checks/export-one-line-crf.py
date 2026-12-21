@@ -1,12 +1,14 @@
 from pathlib import Path
 import argparse
 import pycrfsuite, json, gzip, hashlib
-cli=argparse.ArgumentParser(description='Export an existing synthetic-data CRFsuite pilot into the MagicNotice Chinese-language assets')
+cli=argparse.ArgumentParser(description='Export an existing synthetic-data CRFsuite pilot as standalone research artifacts')
 cli.add_argument('pilot_retrain_directory', type=Path)
-cli.add_argument('--out', type=Path, default=Path('app/src/zh/assets'))
+cli.add_argument('--out', type=Path, required=True, help='Research output folder, outside the Android app source tree')
 args=cli.parse_args()
 src=args.pilot_retrain_directory
-dest=args.out
+dest=args.out.resolve()
+if dest.is_relative_to((Path(__file__).resolve().parents[2]/'app').resolve()):
+ cli.error('--out must be outside the Android app directory')
 dest.mkdir(parents=True,exist_ok=True)
 for side in ('trigger','action'):
  p=src/'models'/(side+'.crfsuite')

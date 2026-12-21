@@ -17,7 +17,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.alibaba.android.arouter.facade.annotation.Autowired;
 import com.alibaba.android.arouter.facade.annotation.Route;
-import com.google.android.material.snackbar.Snackbar;
 import com.zhangshuo.common.base.BaseActivity;
 import com.zhangshuo.common.dialog.CommonDialog;
 import com.zhangshuo.common.model.EventMessage;
@@ -27,9 +26,6 @@ import com.zhangshuo.common.toast.ToastManager;
 import com.zhangshuo.common.util.AsyncCallback;
 import com.zhangshuo.common.util.EventBusUtil;
 import com.zhangshuo.magicnotice.R;
-import com.zhangshuo.magicnotice.BuildConfig;
-import com.zhangshuo.magicnotice.ui.rule.OneLineRuleDialog;
-import com.zhangshuo.magicnotice.ui.rule.OneLineRuleDraft;
 import com.zhangshuo.magicnotice.config.CacheMemory;
 import com.zhangshuo.magicnotice.config.EventCodes;
 import com.zhangshuo.magicnotice.config.RoutePaths;
@@ -54,6 +50,7 @@ import java.util.List;
 public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
         implements ConfigRuleDialog.OnCallback {
     public static ConfigRuleModel tmpConfigRuleMode;
+    private static final String LEGACY_GENERATED_RULE = "oneLineRuleV1";
 
     @Autowired
     int configRuleId;
@@ -69,7 +66,6 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
     private ConditionsAdapter conditionsAdapter;
     private BehaviorAdapter behaviorAdapter;
 
-    private Snackbar generatedRuleUndo;
     private ConfigRuleDialog configRuleDialog;
     private SelectOptionsDialog cleanOptionsDialog;
 
@@ -88,11 +84,6 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
                     RouterUtil.get().navigation(RoutePaths.APP_ACTIVITY_RULE_HIT_LIST, bundle);
                 }
             });
-        if (BuildConfig.SUPPORTS_ONE_LINE_RULE && configRuleId == 0 && copyRuleId == 0) {
-            setTitleBarOpt(R.drawable.ic_rule_generate, v -> new OneLineRuleDialog().show(this));
-            View generate = findViewById(com.zhangshuo.common.R.id.ll_opt);
-            if (generate != null) generate.setContentDescription(getString(R.string.one_line_fill));
-        }
         binding.etTitle.getPaint().setFakeBoldText(true);
         conditionsAdapter = new ConditionsAdapter(this);
         binding.rvConditions.setLayoutManager(new LinearLayoutManager(this, RecyclerView.VERTICAL, false));
@@ -101,7 +92,6 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
         conditionsAdapter.setOnCallback(new OnCallback() {
             @Override
             public void onAdd() {
-                dismissGeneratedRuleUndo();
                 selectedPosition = -1;
                 showConfigRuleDialog(true, null);
             }
@@ -109,7 +99,6 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
             @Override
             public void onItemClick(int position) {
                 if (position < conditionsAdapter.getItemCount()) {
-                    dismissGeneratedRuleUndo();
                     selectedPosition = position;
                     showConfigRuleDialog(true, conditionsAdapter.getItem(selectedPosition));
                 }
@@ -123,7 +112,6 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
         behaviorAdapter.setOnCallback(new OnCallback() {
             @Override
             public void onAdd() {
-                dismissGeneratedRuleUndo();
                 selectedPosition = -1;
                 showConfigRuleDialog(false, null);
             }
@@ -131,7 +119,6 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
             @Override
             public void onItemClick(int position) {
                 if (position < behaviorAdapter.getItemCount()) {
-                    dismissGeneratedRuleUndo();
                     selectedPosition = position;
                     showConfigRuleDialog(false, behaviorAdapter.getItem(selectedPosition));
                 }
@@ -248,72 +235,13 @@ public class ConfigRuleActivity extends BaseActivity<ActivityConfigRuleBinding>
         });
     }
 
-    public void fillGeneratedRule(ConfigRuleModel draft, String displayApp) {
-        dismissGeneratedRuleUndo();
-        if (conditionsAdapter.getItemCount() <= 1 && behaviorAdapter.getItemCount() <= 1) {
-            applyGeneratedRule(draft, displayApp);
-            return;
-        }
-        List<ConditionsModel> conditions = new ArrayList<>(conditionsAdapter.getDataList());
-        List<BehaviorModel> actions = new ArrayList<>(behaviorAdapter.getDataList());
-        String previousMarker = configRuleModel == null ? null : configRuleModel.getExtraConfig();
-        String previousTitle = binding.etTitle.getText().toString();
-        boolean retain = binding.switchRetain.isChecked();
-        applyGeneratedRule(draft, displayApp, false);
-        String generatedTitle = binding.etTitle.getText().toString();
-        generatedRuleUndo = Snackbar.make(binding.getRoot(), R.string.one_line_replaced_inline, 8000)
-                .setAnchorView(binding.mbNext)
-                .setAction(R.string.one_line_undo, view -> {
-                    conditionsAdapter.getDataList().clear();
-                    conditionsAdapter.getDataList().addAll(conditions);
-                    behaviorAdapter.getDataList().clear();
-                    behaviorAdapter.getDataList().addAll(actions);
-                    conditionsAdapter.notifyDataSetChanged();
-                    behaviorAdapter.notifyDataSetChanged();
-                    configRuleModel.setExtraConfig(previousMarker);
-                    if (generatedTitle.equals(binding.etTitle.getText().toString())) binding.etTitle.setText(previousTitle);
-                    if (binding.switchRetain.isChecked()) binding.switchRetain.setChecked(retain);
-                });
-        generatedRuleUndo.show();
-    }
-
-    private void dismissGeneratedRuleUndo() {
-        if (generatedRuleUndo != null) {
-            generatedRuleUndo.dismiss();
-            generatedRuleUndo = null;
-        }
-    }
-
-    private void applyGeneratedRule(ConfigRuleModel draft, String displayApp) {
-        applyGeneratedRule(draft, displayApp, true);
-    }
-
-    private void applyGeneratedRule(ConfigRuleModel draft, String displayApp, boolean showToast) {
-        if (configRuleModel == null) configRuleModel = new ConfigRuleModel();
-        configRuleModel.setExtraConfig(OneLineRuleDraft.GENERATED_RULE);
-        if (TextUtils.isEmpty(binding.etTitle.getText().toString().trim())) {
-            binding.etTitle.setText(getString(R.string.one_line_name, displayApp));
-        }
-        conditionsAdapter.getDataList().clear();
-        conditionsAdapter.getDataList().addAll(draft.getConditionList());
-        conditionsAdapter.getDataList().add(new ConditionsModel(-1));
-        behaviorAdapter.getDataList().clear();
-        behaviorAdapter.getDataList().addAll(draft.getBehaviorList());
-        behaviorAdapter.getDataList().add(new BehaviorModel(-1));
-        conditionsAdapter.notifyDataSetChanged();
-        behaviorAdapter.notifyDataSetChanged();
-        binding.switchRetain.setChecked(true);
-        binding.scrollView.smoothScrollTo(0,0);
-        if (showToast) ToastManager.get().showShortToast(getString(R.string.one_line_review_toast));
-    }
-
     private void doSave(String ruleName) {
         if (configRuleModel == null) {
             configRuleModel = new ConfigRuleModel();
         }
         // Restored rules require a separate, explicit action on the rule-list switch.
         // Editing to review their contents must never activate them.
-        boolean generated = OneLineRuleDraft.GENERATED_RULE.equals(configRuleModel.getExtraConfig());
+        boolean generated = LEGACY_GENERATED_RULE.equals(configRuleModel.getExtraConfig());
         if (generated && configRuleModel.getId() <= 0) {
             configRuleModel.setOpen(false);
         } else if (!generated && (configRuleModel.getId() <= 0 || !configRuleModel.isBackupAppend())) {

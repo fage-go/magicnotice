@@ -38,6 +38,8 @@ bash ./gradlew :app:assembleZhRelease :app:assembleEnRelease
 
 Choose **Forward notification** when adding a rule action. Webhook POSTs the JSON fields listed above, with optional custom headers. Automatic SMS uses the default SIM and requires SMS permission. Rule previews never send, and exported backups omit forwarding destinations and headers.
 
-## 一句话生成规则（中文版试用）
+## 创建规则 / Creating rules
 
-在「新增配置」右上角点击星形图标，输入一句中文指令并选择「立即生成」。识别在手机本地运行，支持部分和应用、关键词、振动、朗读或复制有关的表达。结果只回填当前编辑器；请核对、保存后再手动开启。不会生成短信或 Webhook 转发等外发动作。英文安装包暂不提供此入口。
+在「规则 → 新增配置」手动选择条件和响应行为。已保存的规则保留，仍可编辑。
+
+Create rules manually from the Rules tab. Existing rules remain editable.
