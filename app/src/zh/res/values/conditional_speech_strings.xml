@@ -6,7 +6,7 @@
     <string name="speech_title_contains">当标题包含 ▾</string>
     <string name="speech_keyword">关键词</string>
     <string name="speech_say">就播报</string>
-    <string name="speech_phrase">想播报的话</string>
+    <string name="speech_phrase">播报文案或 regex:…</string>
     <string name="speech_row_index">第 %1$d 条</string>
     <string name="speech_example_match">示例匹配</string>
     <string name="speech_row_options">此条播报的操作</string>
@@ -55,4 +55,8 @@
     <string name="speech_tab_advanced">高级</string>
     <string name="speech_content_body">正文</string>
     <string name="speech_unmatched">未命中时</string>
+    <string name="speech_title_matches">标题匹配正则 ▾</string>
+    <string name="speech_body_matches">正文匹配正则 ▾</string>
+    <string name="speech_row_regex_invalid">请检查正则表达式。</string>
+    <string name="speech_keyword_too_long">关键词最多 120 个字符。</string>
 </resources>

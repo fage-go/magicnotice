@@ -6,7 +6,7 @@
     <string name="speech_title_contains">If the title contains ▾</string>
     <string name="speech_keyword">Keyword</string>
     <string name="speech_say">Say</string>
-    <string name="speech_phrase">Phrase to speak</string>
+    <string name="speech_phrase">Phrase or regex:…</string>
     <string name="speech_row_index">Rule %1$d</string>
     <string name="speech_example_match">Sample match</string>
     <string name="speech_row_options">Rule options</string>
@@ -55,4 +55,8 @@
     <string name="speech_tab_advanced">Advanced</string>
     <string name="speech_content_body">Body</string>
     <string name="speech_unmatched">If no match</string>
+    <string name="speech_title_matches">Title matches regex ▾</string>
+    <string name="speech_body_matches">Body matches regex ▾</string>
+    <string name="speech_row_regex_invalid">Check the regular expression.</string>
+    <string name="speech_keyword_too_long">Use at most 120 characters for a keyword.</string>
 </resources>

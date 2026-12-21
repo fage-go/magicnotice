@@ -255,11 +255,12 @@ public final class RuleBackup {
                 case 'D':
                     for (JsonElement item : array(value, MAX_ITEMS)) {
                         JsonObject speech = object(item);
-                        exact(speech, "matchTitle keyword phrase");
+                        payload(speech, "matchTitle keyword phrase", "B:matchRegex B:phraseRegex");
                         bool(speech.get("matchTitle"));
                         String keyword = string(speech.get("keyword"));
                         String phrase = string(speech.get("phrase"));
-                        require(!keyword.trim().isEmpty() && keyword.length() <= 120);
+                        int keywordLimit = speech.has("matchRegex") && bool(speech.get("matchRegex")) ? 256 : 120;
+                        require(!keyword.trim().isEmpty() && keyword.length() <= keywordLimit);
                         require(!phrase.trim().isEmpty() && phrase.length() <= 240);
                     }
                     break;

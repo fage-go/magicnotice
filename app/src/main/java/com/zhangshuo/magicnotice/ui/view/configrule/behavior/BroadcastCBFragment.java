@@ -10,6 +10,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
 
+import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 
 import com.zhangshuo.common.base.BaseFragment;
@@ -184,11 +185,22 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
             row.rowPhrase.setText(rule.getPhrase());
             sourceLabel(row, rule);
             row.rowSource.setOnClickListener(v -> {
-                rule.setMatchTitle(!rule.isMatchTitle());
-                sourceLabel(row, rule);
+                PopupMenu menu = new PopupMenu(requireContext(), v);
+                int[] choices = { R.string.speech_body_contains, R.string.speech_title_contains,
+                        R.string.speech_body_matches, R.string.speech_title_matches };
+                for (int j = 0; j < choices.length; j++) menu.getMenu().add(0, j, j, choices[j]);
+                menu.setOnMenuItemClickListener(item -> {
+                    int choice = item.getItemId();
+                    rule.setMatchTitle((choice & 1) == 1);
+                    rule.setMatchRegex(choice >= 2);
+                    clearRowError(row);
+                    sourceLabel(row, rule);
+                    return true;
+                });
+                menu.show();
             });
-            watch(row.rowKeyword, () -> { rule.setKeyword(row.rowKeyword.getText().toString()); clearError(); });
-            watch(row.rowPhrase, () -> { rule.setPhrase(row.rowPhrase.getText().toString()); clearError(); });
+            watch(row.rowKeyword, () -> { rule.setKeyword(row.rowKeyword.getText().toString()); clearRowError(row); });
+            watch(row.rowPhrase, () -> { rule.setPhraseInput(row.rowPhrase.getText().toString()); clearRowError(row); });
             row.rowUp.setContentDescription(getString(R.string.speech_up) + " " + (i + 1));
             row.rowDown.setContentDescription(getString(R.string.speech_down) + " " + (i + 1));
             row.rowDelete.setContentDescription(getString(R.string.speech_remove) + " " + (i + 1));
@@ -204,7 +216,10 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
     }
 
     private void sourceLabel(RowConditionalSpeechBinding row, ConditionalSpeech.Rule rule) {
-        row.rowSource.setText(rule.isMatchTitle() ? R.string.speech_title_contains : R.string.speech_body_contains);
+        row.rowSource.setText(rule.isMatchRegex()
+                ? (rule.isMatchTitle() ? R.string.speech_title_matches : R.string.speech_body_matches)
+                : (rule.isMatchTitle() ? R.string.speech_title_contains : R.string.speech_body_contains));
+        row.rowKeyword.setHint(rule.isMatchRegex() ? R.string.speech_regex_pattern : R.string.speech_keyword);
     }
 
     private static void watch(EditText input, Runnable change) {
@@ -253,7 +268,7 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
     }
 
     private void preview() {
-        if (advanced && !checkInlinePattern()) return;
+        if (advanced && (!checkRows() || !checkInlinePattern())) return;
         applyDraft();
         String speech = draft.renderSpeech(getString(R.string.app_name), getString(R.string.speech_example_subject),
                 getString(R.string.speech_example_text));
@@ -282,16 +297,44 @@ public class BroadcastCBFragment extends BaseFragment<FragmentCbBroadcastBinding
     }
 
     @Override public Object onResultData() {
-        if (!checkInlinePattern()) return null;
-        for (int i = 0; i < rowViews.size(); i++) {
-            ConditionalSpeech.Rule rule = draft.getSpeechRules().get(i);
-            if (rule.getKeyword().isEmpty() || rule.getPhrase().isEmpty()) {
-                RowConditionalSpeechBinding row = rowViews.get(i);
-                return error(R.string.speech_validation, rule.getKeyword().isEmpty() ? row.rowKeyword : row.rowPhrase);
-            }
-        }
+        if (!checkRows() || !checkInlinePattern()) return null;
         applyDraft();
         return draft;
+    }
+
+    private boolean checkRows() {
+        for (int i = 0; i < rowViews.size(); i++) {
+            ConditionalSpeech.Rule rule = draft.getSpeechRules().get(i);
+            RowConditionalSpeechBinding row = rowViews.get(i);
+            String keyword = rule.getKeyword();
+            String pattern = rule.getPhrasePattern();
+            if (keyword.isEmpty() || rule.getPhrase().isEmpty()) {
+                return rowError(row, keyword.isEmpty() ? row.rowKeyword : row.rowPhrase, R.string.speech_validation);
+            }
+            if (rule.isMatchRegex() && !ConditionalSpeech.validExtraction(keyword, "")) {
+                return rowError(row, row.rowKeyword, R.string.speech_row_regex_invalid);
+            }
+            if (!rule.isMatchRegex() && keyword.length() > 120) {
+                return rowError(row, row.rowKeyword, R.string.speech_keyword_too_long);
+            }
+            if (pattern != null && !ConditionalSpeech.validExtraction(pattern, "")) {
+                return rowError(row, row.rowPhrase, R.string.speech_row_regex_invalid);
+            }
+        }
+        return true;
+    }
+
+    private void clearRowError(RowConditionalSpeechBinding row) {
+        row.rowValidation.setVisibility(View.GONE);
+    }
+
+    private boolean rowError(RowConditionalSpeechBinding row, EditText field, int message) {
+        if (!advanced) binding.speechModeTabs.check(R.id.speech_tab_advanced);
+        row.rowValidation.setText(message);
+        row.rowValidation.setVisibility(View.VISIBLE);
+        field.requestFocus();
+        field.announceForAccessibility(getString(message));
+        return false;
     }
 
     private boolean checkInlinePattern() {

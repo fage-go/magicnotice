@@ -96,7 +96,8 @@ public class BroadcastBehaviorModel extends BehaviorModel {
         }
 
         ConditionalSpeech.Result matched = ConditionalSpeech.render(speechRules, "", title, body);
-        if (matched.matchedIndex >= 0) return ConditionalSpeech.join("，", prefix, matched.text, suffix);
+        if (matched.matchedIndex >= 0) return matched.text.isEmpty()
+                ? "" : ConditionalSpeech.join("，", prefix, matched.text, suffix);
         String message;
         switch (speechMode) {
             case ConditionalSpeech.LEGACY:

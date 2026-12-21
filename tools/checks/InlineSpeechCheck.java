@@ -83,6 +83,33 @@ public final class InlineSpeechCheck {
         if (ConditionalSpeech.validExtraction("(?<=金额)\\d+", "{1}")) throw new AssertionError("lookbehind accepted");
         if (ConditionalSpeech.validExtraction("(\\d+)", "{2}")) throw new AssertionError("missing slot accepted");
         if (!ConditionalSpeech.validExtraction("(\\d+)", "共 {1} 元")) throw new AssertionError("valid expression rejected");
+        BroadcastBehaviorModel dual = BroadcastBehaviorModel.getDefault();
+        dual.initComposerDraft(false);
+        dual.setSpeechTab(true, 6);
+        dual.setPrefix("快递");
+        dual.setSpeechMode(ConditionalSpeech.TEXT);
+        dual.setSpeechText("未触发");
+        ConditionalSpeech.Rule parcel = new ConditionalSpeech.Rule();
+        parcel.setMatchRegex(true);
+        parcel.setKeyword("已(?:存放|签收)");
+        parcel.setPhraseInput("regex:取件码[：:]\\s*(\\d{6})");
+        dual.getSpeechRules().add(parcel);
+        expect("快递，123456", dual.renderSpeech("App", "标题", "包裹已存放，取件码：123456"));
+        expect("", dual.renderSpeech("App", "标题", "已签收但没有取件码"));
+        expect("快递，未触发", dual.renderSpeech("App", "已存放", "取件码：123456"));
+        parcel.setMatchTitle(true);
+        parcel.setKeyword("包裹[0-9]");
+        parcel.setPhraseInput("(\\d+)");
+        dual = gson.fromJson(gson.toJson(dual), BroadcastBehaviorModel.class);
+        expect("快递，17", dual.renderSpeech("App", "包裹17", "不提取 88"));
+        parcel = dual.getSpeechRules().get(0);
+        parcel.setKeyword("[");
+        expect("快递，未触发", dual.renderSpeech("App", "[", "正文"));
+        parcel.setMatchRegex(false);
+        parcel.setKeyword("A+B");
+        parcel.setPhrase("regex:(\\d+)");
+        expect("快递，regex:(\\d+)", dual.renderSpeech("App", "a+b", "正文"));
+        expect("快递，未触发", dual.renderSpeech("App", "AAAB", "正文"));
         System.out.println("InlineSpeech passed: old JSON upgrades, plain and regex, no leak on missing match, conditional priority");
     }
 }

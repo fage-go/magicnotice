@@ -24,13 +24,24 @@ public final class ConditionalSpeech {
         private boolean matchTitle;
         private String keyword = "";
         private String phrase = "";
+        private Boolean matchRegex;
+        private Boolean phraseRegex;
 
         public boolean isMatchTitle() { return matchTitle; }
         public void setMatchTitle(boolean value) { matchTitle = value; }
         public String getKeyword() { return clean(keyword); }
         public void setKeyword(String value) { keyword = value; }
         public String getPhrase() { return clean(phrase); }
-        public void setPhrase(String value) { phrase = value; }
+        public void setPhrase(String value) { phrase = value; phraseRegex = null; }
+        public boolean isMatchRegex() { return Boolean.TRUE.equals(matchRegex); }
+        public void setMatchRegex(boolean value) { matchRegex = value ? Boolean.TRUE : null; }
+        public String getPhrasePattern() {
+            return Boolean.TRUE.equals(phraseRegex) ? inlinePattern(getPhrase()) : null;
+        }
+        public void setPhraseInput(String value) {
+            phrase = value;
+            phraseRegex = inlinePattern(value) != null ? Boolean.TRUE : null;
+        }
     }
 
     public static final class Result {
@@ -50,9 +61,13 @@ public final class ConditionalSpeech {
             for (int i = 0; i < rules.size(); i++) {
                 Rule rule = rules.get(i);
                 if (rule == null || rule.getKeyword().isEmpty() || rule.getPhrase().isEmpty()) continue;
-                String source = rule.isMatchTitle() ? titleLower : bodyLower;
-                if (source.contains(rule.getKeyword().toLowerCase(Locale.ROOT))) {
-                    return new Result(i, rule.getPhrase());
+                String source = rule.isMatchTitle() ? title : body;
+                boolean matches = rule.isMatchRegex()
+                        ? matchesRegex(rule.getKeyword(), source)
+                        : (rule.isMatchTitle() ? titleLower : bodyLower).contains(rule.getKeyword().toLowerCase(Locale.ROOT));
+                if (matches) {
+                    String pattern = rule.getPhrasePattern();
+                    return new Result(i, pattern == null ? rule.getPhrase() : extract(pattern, "", source));
                 }
             }
         }
@@ -78,6 +93,17 @@ public final class ConditionalSpeech {
             "\\\\[dDsSwWbB][+*?{)]|\\(\\?[iUsm:-]|\\\\[dDsSwW][+*?]?$");
     private static final Pattern SPEECH_REGEX_STRUCTURE = Pattern.compile(
             "\\[(?:[0-9a-zA-Z]-[0-9a-zA-Z]|\\^[^\\]\\r\\n]+)\\][+*?{)]?|\\(\\.([+*])\\)|^\\^.+\\$$");
+
+    private static boolean matchesRegex(String pattern, String source) {
+        if (pattern.length() > MAX_PATTERN || source == null || source.isEmpty() || source.length() > MAX_SOURCE) {
+            return false;
+        }
+        try {
+            return Pattern.compile(pattern).matcher(source).find();
+        } catch (PatternSyntaxException error) {
+            return false;
+        }
+    }
 
     public static boolean validExtraction(String pattern, String template) {
         if (clean(pattern).isEmpty() || pattern.length() > MAX_PATTERN) return false;

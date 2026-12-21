@@ -53,7 +53,8 @@ public final class RuleBackupCheck {
         RuleBackup.Rule composer = new RuleBackup.Rule("inline", "[]",
                 "[{\"type\":2003,\"speechAdvancedEnabled\":true,\"speechMode\":\"regex\",\"speechText\":\"金额 {1} 元\","
                         + "\"speechPattern\":\"[0-9]+\",\"speechPatternTitle\":false,"
-                        + "\"speechRules\":[{\"matchTitle\":false,\"keyword\":\"取消\",\"phrase\":\"已取消\"}]}]",
+                        + "\"speechRules\":[{\"matchTitle\":false,\"matchRegex\":true,\"phraseRegex\":true,"
+                        + "\"keyword\":\"取消[0-9]+\",\"phrase\":\"regex:([0-9]+)\"}]}]",
                 true, true, false, true, "", "0");
         byte[] composerBytes = RuleBackup.encode(Arrays.asList(composer));
         if (!Arrays.equals(composerBytes, RuleBackup.encode(RuleBackup.read(new ByteArrayInputStream(composerBytes)))))
