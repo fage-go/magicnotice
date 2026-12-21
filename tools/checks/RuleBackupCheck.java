@@ -39,6 +39,17 @@ public final class RuleBackupCheck {
         reject(new byte[]{(byte)0xC3, (byte)0x28}, RuleBackup.Failure.INVALID);
         reject(new byte[RuleBackup.MAX_BYTES + 1], RuleBackup.Failure.TOO_LARGE);
 
+        RuleBackup.Rule speech = new RuleBackup.Rule("speech", "[]",
+                "[{\"type\":2003,\"conditionalSpeech\":true,\"speechRules\":[{\"matchTitle\":false,"
+                        + "\"keyword\":\"待审批\",\"phrase\":\"飞书有待办\"}],\"speechFallback\":\"有新通知\"}]",
+                true, true, false, true, "", "0");
+        byte[] speechBytes = RuleBackup.encode(Arrays.asList(speech));
+        List<RuleBackup.Rule> speechRules = RuleBackup.read(new ByteArrayInputStream(speechBytes));
+        if (!Arrays.equals(speechBytes, RuleBackup.encode(speechRules))) throw new AssertionError("speech roundtrip");
+        String speechJson = new String(speechBytes, StandardCharsets.UTF_8);
+        reject(speechJson.replace("\"matchTitle\":false", "\"matchTitle\":\"false\""), RuleBackup.Failure.INVALID);
+        reject(speechJson.replace("\"keyword\":\"待审批\"", "\"keyword\":\"\""), RuleBackup.Failure.INVALID);
+
         Fixture one = new Fixture(1, true, false);
         Fixture two = new Fixture(2, false, false);
         Fixture three = new Fixture(3, true, false);

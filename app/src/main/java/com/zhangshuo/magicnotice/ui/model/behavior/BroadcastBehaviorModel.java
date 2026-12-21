@@ -4,6 +4,9 @@ import com.zhangshuo.magicnotice.db.model.NotificationData;
 import com.zhangshuo.magicnotice.tts.TTSHelper;
 import com.zhangshuo.magicnotice.ui.model.BehaviorModel;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class BroadcastBehaviorModel extends BehaviorModel {
     public static final int CONTENT_TYPE_APP = 0x0001;
     public static final int CONTENT_TYPE_TITLE = 0x0002;
@@ -17,6 +20,25 @@ public class BroadcastBehaviorModel extends BehaviorModel {
     private String prefix;
     private String suffix;
     private boolean autoPlay = true;
+    // Missing from 1.8.5 rules: false preserves their original fields and prefix/suffix.
+    private Boolean conditionalSpeech;
+    private List<ConditionalSpeech.Rule> speechRules;
+    private String speechFallback;
+
+    public boolean isConditionalSpeech() { return Boolean.TRUE.equals(conditionalSpeech); }
+    public void setConditionalSpeech(boolean enabled) { conditionalSpeech = enabled ? Boolean.TRUE : null; }
+
+    public List<ConditionalSpeech.Rule> getSpeechRules() {
+        if (speechRules == null) speechRules = new ArrayList<>();
+        return speechRules;
+    }
+
+    public String getSpeechFallback() { return ConditionalSpeech.clean(speechFallback); }
+    public void setSpeechFallback(String fallback) { speechFallback = ConditionalSpeech.clean(fallback).isEmpty() ? null : fallback; }
+
+    public ConditionalSpeech.Result resolveSpeech(String title, String body) {
+        return ConditionalSpeech.render(speechRules, speechFallback, title, body);
+    }
 
 
     public BroadcastBehaviorModel() {

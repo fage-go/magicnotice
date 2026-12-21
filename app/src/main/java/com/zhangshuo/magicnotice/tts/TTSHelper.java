@@ -37,6 +37,7 @@ public class TTSHelper {
 
     public synchronized void addTTSInfo(NotificationData notificationData, BroadcastBehaviorModel model) {
         TTSInfo ttsInfo = new TTSInfo(notificationData, model);
+        if (model.isConditionalSpeech() && ttsInfo.getSpeech().isEmpty()) return;
         ttsInfoList.add(ttsInfo);
         LogUtils.i("TTS addTTS " + ttsInfoList.size());
         initTextToSpeech(null);
@@ -242,6 +243,16 @@ public class TTSHelper {
 
 
     public boolean startSpeech(String text, BroadcastBehaviorModel model, TTSListener ttsListener) {
+        return speak(text, model, ttsListener, TextToSpeech.QUEUE_FLUSH);
+    }
+
+    public synchronized boolean previewSpeech(String text, BroadcastBehaviorModel model, TTSListener listener) {
+        // A preview must not flush or reconfigure an in-flight notification utterance.
+        if (!canTextToSpeech() || !ttsInfoList.isEmpty() || !ttsListeners.isEmpty() || textToSpeech.isSpeaking()) return false;
+        return speak(text, model, listener, TextToSpeech.QUEUE_ADD);
+    }
+
+    private boolean speak(String text, BroadcastBehaviorModel model, TTSListener ttsListener, int queueMode) {
         if (!canTextToSpeech()) {
             initTextToSpeech(null);
             return false;
@@ -259,7 +270,7 @@ public class TTSHelper {
         ttsOptions.put(TextToSpeech.Engine.KEY_PARAM_STREAM,
                 String.valueOf(AudioManager.STREAM_MUSIC));//播放类型
         try {
-            int ret = textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, ttsOptions);
+            int ret = textToSpeech.speak(text, queueMode, ttsOptions);
             LogUtils.i("tts>>>" + ret);
             if (ret != TextToSpeech.SUCCESS) {
                 removeSpeechListener(utteranceId);

@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.zhangshuo.magicnotice.ui.view.configrule.behavior.SpeechConfigScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical">
-
-
-    <androidx.constraintlayout.widget.ConstraintLayout
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:clipToPadding="false">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:focusableInTouchMode="true">    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/ll_preview"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -63,19 +61,21 @@
                 android:textSize="14sp"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/tv_notice_title" />
+            <LinearLayout
+                android:id="@+id/ll_spoken_preview" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:gravity="center_vertical"
+                app:layout_constraintTop_toBottomOf="@id/tv_notice_content"
+                app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+                <TextView android:id="@+id/tv_spoken_preview" android:layout_width="0dp"
+                    android:layout_weight="1" android:layout_height="wrap_content" android:maxLines="3"
+                    android:ellipsize="end" android:textSize="14sp" android:textColor="@color/base_font_title"/>
+                <TextView android:id="@+id/tv_status" android:layout_width="wrap_content"
+                    android:layout_height="48dp" android:paddingHorizontal="7dp" android:gravity="center"
+                    android:text="@string/speech_listen" android:textColor="@color/base_font_blue"
+                    android:background="?attr/selectableItemBackground" android:textSize="14sp"/>
+            </LinearLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-
-        <TextView
-            android:id="@+id/tv_status"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="10dp"
-            android:text="@string/broadcast_play_status"
-            android:textColor="@color/base_color_yellow"
-            android:textSize="12sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintRight_toRightOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <View
@@ -149,6 +149,36 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="15dp" android:layout_marginTop="8dp"
+        android:text="@string/broadcast_ui_show_what" android:textStyle="bold" android:textSize="16sp" android:textColor="@color/base_font_title"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="15dp" android:layout_marginVertical="8dp"
+        android:background="@drawable/speech_input_bg" android:padding="2dp">
+        <TextView android:id="@+id/speech_mode_fields" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="48dp" android:gravity="center" android:textSize="14sp" android:text="@string/speech_mode_fields"/>
+        <TextView android:id="@+id/speech_mode_conditions" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="48dp" android:gravity="center" android:textSize="14sp" android:text="@string/speech_mode_conditions"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/speech_conditions_section" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="15dp" android:orientation="vertical" android:visibility="gone">
+        <LinearLayout android:id="@+id/speech_rows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+        <TextView android:id="@+id/speech_add" android:layout_width="match_parent" android:layout_height="48dp"
+            android:gravity="center_vertical" android:paddingHorizontal="8dp" android:text="@string/speech_add"
+            android:textColor="@color/base_font_blue" android:textSize="15sp" android:background="?attr/selectableItemBackground"/>
+        <TextView android:id="@+id/speech_validation" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingVertical="4dp" android:textColor="@color/base_font_red" android:visibility="gone"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="4dp"
+            android:text="@string/speech_match_order" android:textSize="13sp" android:textColor="@color/base_font_txt"/>
+        <TextView android:id="@+id/speech_fallback_toggle" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical"
+            android:textSize="14sp" android:textColor="@color/base_font_title" android:background="?attr/selectableItemBackground"/>
+        <EditText android:id="@+id/speech_fallback" android:layout_width="match_parent" android:layout_height="48dp"
+            android:paddingHorizontal="10dp" android:background="@drawable/speech_input_bg" android:hint="@string/speech_fallback_hint"
+            android:inputType="textCapSentences" android:maxLength="240" android:singleLine="true" android:textSize="14sp" android:visibility="gone"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/speech_fields_section" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -294,6 +324,12 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    </LinearLayout>
+    <TextView android:id="@+id/speech_audio_toggle" android:layout_width="match_parent" android:layout_height="48dp"
+        android:layout_marginHorizontal="15dp" android:gravity="center_vertical"
+        android:text="@string/speech_audio_more" android:textColor="@color/base_font_txt"
+        android:textSize="14sp" android:background="?attr/selectableItemBackground" android:visibility="gone"/>
+    <LinearLayout android:id="@+id/speech_audio_section" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -375,4 +411,6 @@
     </com.google.android.flexbox.FlexboxLayout>
 
 
+    </LinearLayout>
 </LinearLayout>
+</com.zhangshuo.magicnotice.ui.view.configrule.behavior.SpeechConfigScrollView>

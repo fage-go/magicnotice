@@ -1,0 +1,30 @@
+<resources>
+    <string name="speech_mode_fields">按通知字段</string>
+    <string name="speech_mode_conditions">按条件播报</string>
+    <string name="speech_add">＋ 添加一种播报</string>
+    <string name="speech_body_contains">当正文包含 ▾</string>
+    <string name="speech_title_contains">当标题包含 ▾</string>
+    <string name="speech_keyword">关键词</string>
+    <string name="speech_say">就播报</string>
+    <string name="speech_phrase">想播报的话</string>
+    <string name="speech_row_index">第 %1$d 条</string>
+    <string name="speech_example_match">示例匹配</string>
+    <string name="speech_row_options">此条播报的操作</string>
+    <string name="speech_up">上移</string>
+    <string name="speech_down">下移</string>
+    <string name="speech_remove">移除</string>
+    <string name="speech_match_order">从上往下匹配，只播第一条。</string>
+    <string name="speech_fallback_off">都没匹配时：不播报 ▾</string>
+    <string name="speech_fallback_on">都没匹配时：念下面这句 ▴</string>
+    <string name="speech_fallback_hint">没匹配时播报的话</string>
+    <string name="speech_validation">每一条都要填写关键词和播报文案。</string>
+    <string name="speech_fallback_validation">请填写未匹配时的文案，或关闭它。</string>
+    <string name="speech_sample_title">示例通知 · 飞书</string>
+    <string name="speech_sample_body">审批已取消：差旅报销单</string>
+    <string name="speech_will_say">将播报：%1$s</string>
+    <string name="speech_will_skip">将不播报</string>
+    <string name="speech_listen">▶ 试听</string>
+    <string name="speech_busy">正在播报，请稍后试听</string>
+    <string name="speech_audio_more">播报设置 · 语速、音量、音调</string>
+    <string name="speech_audio_less">播报设置（点此收起）</string>
+</resources>
