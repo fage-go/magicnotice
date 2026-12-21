@@ -123,6 +123,7 @@ jobs:
     environment: android-release
     outputs:
       published_artifacts_ready: ${{ steps.sign.outputs.ready }}
+      version: ${{ steps.sign.outputs.version }}
     steps:
       - name: Check signing configuration
         id: config
@@ -205,11 +206,23 @@ jobs:
           unset ANDROID_KEYSTORE_BASE64
 
           tools="$ANDROID_HOME/build-tools/30.0.3"
+          release_version=''
+          identity="^package: name='com[.]zhangshuo[.]magicnotice' versionCode='([0-9]+)' versionName='(Cicada |MagicNotice |通知了 )?([0-9]+[.][0-9]+[.][0-9]+)'"
           for locale in zh en; do
             files=("unsigned-apks/$locale/"*)
             [[ ${#files[@]} == 1 && -f "${files[0]}" && ! -L "${files[0]}" && -s "${files[0]}" ]]
             name="${files[0]##*/}"
-            [[ "$name" =~ ^cicada_${locale}_release_v[0-9]+-unsigned\.apk$ ]]
+            [[ "$name" =~ ^cicada_${locale}_release_v([0-9]+)-unsigned\.apk$ ]]
+            expected_code="${BASH_REMATCH[1]}"
+            badging=$("$tools/aapt" dump badging "${files[0]}")
+            [[ "${badging%%$'\n'*}" =~ $identity ]]
+            [[ "${BASH_REMATCH[1]}" == "$expected_code" ]]
+            version="${BASH_REMATCH[3]}"
+            if [[ -n "$release_version" && "$release_version" != "$version" ]]; then
+              echo "::error::Chinese and English APK versions do not agree."
+              exit 1
+            fi
+            release_version="$version"
             output="${name%-unsigned.apk}-signed.apk"
             "$tools/zipalign" -p -f 4 "${files[0]}" "$work/$locale-aligned.apk"
             if ! "$tools/apksigner" sign --ks "$work/release.keystore" \
@@ -235,6 +248,7 @@ jobs:
             mkdir -p "signed-apks/$locale"
             cp -- "$work/"cicada_"$locale"_release_v*-signed.apk "signed-apks/$locale/"
           done
+          printf 'version=%s\n' "$release_version" >> "$GITHUB_OUTPUT"
           echo 'ready=true' >> "$GITHUB_OUTPUT"
 
       - name: Upload verified Chinese signed APK
@@ -268,7 +282,7 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: magicnotice-signed-release-${{ github.sha }}
+      group: magicnotice-signed-release-${{ needs.sign-release-apks.outputs.version }}
       cancel-in-progress: false
     steps:
       - name: Download verified signed Chinese APK
@@ -287,9 +301,11 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.sign-release-apks.outputs.version }}
         run: |
           set -euo pipefail
           shopt -s nullglob dotglob
+          [[ "$RELEASE_VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
           paths=()
           names=()
           for locale in zh en; do
@@ -302,16 +318,19 @@ jobs:
           done
 
           repo=fage-go/magicnotice
-          tag="signed-${GITHUB_SHA:0:12}"
+          tag="v$RELEASE_VERSION"
           notes='包含中文和英文版 Release APK，均已使用官方签名并核验签名证书。 Both APKs were signed and verified against the official certificate.'
 
           target=$(gh api "repos/$repo/git/matching-refs/tags/$tag" | jq -c --arg ref "refs/tags/$tag" '[.[] | select(.ref == $ref)]')
-          jq -e --arg sha "$GITHUB_SHA" 'length == 0 or (length == 1 and .[0].object.type == "commit" and .[0].object.sha == $sha)' <<<"$target" >/dev/null
+          if ! jq -e --arg sha "$GITHUB_SHA" 'length == 0 or (length == 1 and .[0].object.type == "commit" and .[0].object.sha == $sha)' <<<"$target" >/dev/null; then
+            echo "::error::Release tag $tag is already bound to another commit. Bump the version; the existing release was not changed."
+            exit 1
+          fi
 
           release=$(gh api --paginate --slurp "repos/$repo/releases?per_page=100" | jq -c --arg tag "$tag" '[.[][] | select(.tag_name == $tag)] | if length > 1 then error("Duplicate release tag") else .[0] end')
           if [[ "$release" == null ]]; then
             gh release create "$tag" --repo "$repo" --target "$GITHUB_SHA" \
-              --title "MagicNotice $tag" --notes "$notes" --draft --prerelease --latest=false
+              --title "MagicNotice $RELEASE_VERSION" --notes "$notes" --draft --prerelease --latest=false
             release=$(gh release view "$tag" --repo "$repo" --json isDraft,isPrerelease,targetCommitish,assets \
               --jq '{draft: .isDraft, prerelease: .isPrerelease, target_commitish: .targetCommitish, assets: .assets}')
           fi
